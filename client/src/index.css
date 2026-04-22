@@ -1,0 +1,37 @@
+@import 'tailwindcss';
+
+@theme {
+  --font-nunito: 'Nunito', system-ui, -apple-system, sans-serif;
+
+  --color-background: #f8fafc;
+  --color-surface: #ffffff;
+  --color-text-primary: #1e293b;
+  --color-text-secondary: #64748b;
+  --color-border: #e2e8f0;
+  --color-primary: #0ea5e9;
+  --color-primary-hover: #0284c7;
+  --color-success: #10b981;
+  --color-error: #f43f5e;
+  --color-completed-text: #94a3b8;
+  --color-delete-icon: #cbd5e1;
+  --color-delete-hover-bg: #fee2e2;
+}
+
+body {
+  font-family: var(--font-nunito);
+  background-color: var(--color-background);
+  color: var(--color-text-primary);
+  margin: 0;
+  min-height: 100vh;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
