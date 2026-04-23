@@ -92,19 +92,19 @@ A user deletes their last remaining todo. The app transitions back to the empty 
 
 ### Journey Requirements Summary
 
-| Capability | Revealed By |
-|---|---|
-| Empty state with clear CTA | Journeys 1, 4 |
-| Todo creation with validation | Journeys 1, 3 |
-| Automatic creation timestamp | Journey 1 |
-| Instant UI feedback on all actions | Journeys 1, 2 |
-| Toggle completion status | Journeys 1, 2 |
-| Delete individual todos | Journeys 2, 4 |
-| Separate active/completed sections | Journey 1 |
+| Capability                              | Revealed By   |
+| --------------------------------------- | ------------- |
+| Empty state with clear CTA              | Journeys 1, 4 |
+| Todo creation with validation           | Journeys 1, 3 |
+| Automatic creation timestamp            | Journey 1     |
+| Instant UI feedback on all actions      | Journeys 1, 2 |
+| Toggle completion status                | Journeys 1, 2 |
+| Delete individual todos                 | Journeys 2, 4 |
+| Separate active/completed sections      | Journey 1     |
 | Visual distinction active vs. completed | Journeys 1, 2 |
-| Data persistence across sessions | Journey 1 |
-| Input validation (non-empty text) | Journey 3 |
-| Graceful empty list handling | Journey 4 |
+| Data persistence across sessions        | Journey 1     |
+| Input validation (non-empty text)       | Journey 3     |
+| Graceful empty list handling            | Journey 4     |
 
 ## Web App Specific Requirements
 
@@ -137,6 +137,7 @@ Single-page application (SPA) with a backend REST API. Standard request/response
 **Core User Journeys Supported:** All four journeys (first visit, ongoing use, invalid input, empty list)
 
 **Must-Have Capabilities:**
+
 - Create a todo with a text description
 - Automatic creation timestamp on each todo
 - View list of all todos

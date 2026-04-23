@@ -100,7 +100,9 @@ test.describe('Users API', () => {
 
     const error = await response.json();
     expect(error.code).toBe('VALIDATION_ERROR');
-    expect(error.details).toContainEqual(expect.objectContaining({ field: 'email', message: expect.any(String) }));
+    expect(error.details).toContainEqual(
+      expect.objectContaining({ field: 'email', message: expect.any(String) }),
+    );
   });
 });
 ```

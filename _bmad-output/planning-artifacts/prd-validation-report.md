@@ -24,7 +24,7 @@ overallStatus: Warning
 
 # PRD Validation Report
 
-**PRD Being Validated:** _bmad-output/planning-artifacts/prd.md
+**PRD Being Validated:** \_bmad-output/planning-artifacts/prd.md
 **Validation Date:** 2026-03-31
 
 ## Input Documents
@@ -39,6 +39,7 @@ overallStatus: Warning
 ## Format Detection
 
 **PRD Structure (Level 2 Headers):**
+
 1. Executive Summary
 2. Project Classification
 3. Success Criteria
@@ -49,6 +50,7 @@ overallStatus: Warning
 8. Non-Functional Requirements
 
 **BMAD Core Sections Present:**
+
 - Executive Summary: Present
 - Success Criteria: Present
 - Product Scope: Present
@@ -86,17 +88,20 @@ overallStatus: Warning
 **Total FRs Analyzed:** 18
 
 **Format Violations:** 3
+
 - FR7 (line 188): "Each todo stores a text description..." — data model description, not [Actor] can [capability]
 - FR9 (line 193): "Completed todos are visually distinct..." — passive voice, no actor
 - FR12 (line 199): "All todo data persists across browser sessions" — passive voice, no actor
 
 **Subjective Adjectives Found:** 2
+
 - FR11 (line 197): "clear feedback" — subjective, no criteria for what constitutes "clear"
 - FR18 (line 214): "appropriate HTTP status codes" — vague, no specific codes listed
 
 **Vague Quantifiers Found:** 0
 
 **Implementation Leakage:** 2 (borderline)
+
 - FR17 (line 213): "REST API" — architectural constraint rather than capability; borderline
 - FR18 (line 214): "HTTP status codes and JSON responses" — API contract detail; borderline
 
@@ -107,10 +112,12 @@ overallStatus: Warning
 **Total NFRs Analyzed:** 11
 
 **Missing Metrics:** 2
+
 - Security (line 227): "API validates all input server-side" — no specific pass/fail criteria defined
 - Security (line 228): "No sensitive user data stored in MVP" — scope statement, not a testable requirement
 
 **Incomplete Template:** 3
+
 - Performance (line 222): "If a server operation fails, the optimistic update is reverted" — behavioral requirement mixed into NFR section, no metric
 - Security (line 229): "reject malformed requests with appropriate error responses" — "appropriate" is vague
 - Accessibility (line 235): "Appropriate ARIA labels where semantic HTML alone is insufficient" — double vague ("appropriate", "insufficient")
@@ -148,6 +155,7 @@ All 11 MVP must-have items have corresponding Functional Requirements.
 
 **Orphan Functional Requirements:** 0 (true orphans)
 Note: 4 FRs have indirect tracing:
+
 - FR15 (loading state): Weak journey trace — maps to Measurable Outcomes, not a specific user journey
 - FR16 (error state): No journey covers an error scenario — traces to Measurable Outcomes
 - FR17 (REST API): Infrastructure FR — traces to Technical Success criteria
@@ -160,26 +168,26 @@ All four journeys have full FR coverage via the Journey Requirements Summary tab
 
 ### Traceability Matrix
 
-| FR | Source |
-|---|---|
-| FR1 (create) | Journey 1, 2 |
-| FR2 (view) | Journey 1, 2 |
-| FR3 (complete) | Journey 1, 2 |
-| FR4 (incomplete) | Journey 1 (toggle implied) |
-| FR5 (delete) | Journey 2, 4 |
-| FR6 (timestamp) | Journey 1 |
-| FR7 (data model) | Supports all journeys |
-| FR8 (sections) | Journey 1 |
-| FR9 (visual distinction) | Journey 1, 2 |
-| FR10 (prevent empty) | Journey 3 |
-| FR11 (validation feedback) | Journey 3 |
-| FR12 (persistence) | Journey 1 |
-| FR13 (load on open) | Journey 2 |
-| FR14 (empty state) | Journey 1, 4 |
-| FR15 (loading state) | Measurable Outcomes |
-| FR16 (error state) | Measurable Outcomes |
-| FR17 (REST API) | Technical Success |
-| FR18 (HTTP/JSON) | Technical Success |
+| FR                         | Source                     |
+| -------------------------- | -------------------------- |
+| FR1 (create)               | Journey 1, 2               |
+| FR2 (view)                 | Journey 1, 2               |
+| FR3 (complete)             | Journey 1, 2               |
+| FR4 (incomplete)           | Journey 1 (toggle implied) |
+| FR5 (delete)               | Journey 2, 4               |
+| FR6 (timestamp)            | Journey 1                  |
+| FR7 (data model)           | Supports all journeys      |
+| FR8 (sections)             | Journey 1                  |
+| FR9 (visual distinction)   | Journey 1, 2               |
+| FR10 (prevent empty)       | Journey 3                  |
+| FR11 (validation feedback) | Journey 3                  |
+| FR12 (persistence)         | Journey 1                  |
+| FR13 (load on open)        | Journey 2                  |
+| FR14 (empty state)         | Journey 1, 4               |
+| FR15 (loading state)       | Measurable Outcomes        |
+| FR16 (error state)         | Measurable Outcomes        |
+| FR17 (REST API)            | Technical Success          |
+| FR18 (HTTP/JSON)           | Technical Success          |
 
 **Total Traceability Issues:** 0 critical, 4 informational (indirect traces)
 
@@ -270,25 +278,25 @@ All four journeys have full FR coverage via the Journey Requirements Summary tab
 ### Scoring Table
 
 | FR # | Specific | Measurable | Attainable | Relevant | Traceable | Average | Flag |
-|------|----------|------------|------------|----------|-----------|---------|------|
-| FR1 | 5 | 4 | 5 | 5 | 5 | 4.8 | |
-| FR2 | 4 | 4 | 5 | 5 | 5 | 4.6 | |
-| FR3 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
-| FR4 | 5 | 5 | 5 | 5 | 4 | 4.8 | |
-| FR5 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
-| FR6 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
-| FR7 | 4 | 3 | 5 | 5 | 4 | 4.2 | |
-| FR8 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
-| FR9 | 3 | 3 | 5 | 5 | 5 | 4.2 | |
-| FR10 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
-| FR11 | 3 | 2 | 5 | 5 | 5 | 4.0 | X |
-| FR12 | 4 | 4 | 5 | 5 | 5 | 4.6 | |
-| FR13 | 5 | 5 | 5 | 5 | 5 | 5.0 | |
-| FR14 | 5 | 4 | 5 | 5 | 5 | 4.8 | |
-| FR15 | 4 | 4 | 5 | 4 | 3 | 4.0 | |
-| FR16 | 4 | 4 | 5 | 5 | 3 | 4.2 | |
-| FR17 | 4 | 4 | 5 | 5 | 4 | 4.4 | |
-| FR18 | 3 | 2 | 5 | 5 | 4 | 3.8 | X |
+| ---- | -------- | ---------- | ---------- | -------- | --------- | ------- | ---- |
+| FR1  | 5        | 4          | 5          | 5        | 5         | 4.8     |      |
+| FR2  | 4        | 4          | 5          | 5        | 5         | 4.6     |      |
+| FR3  | 5        | 5          | 5          | 5        | 5         | 5.0     |      |
+| FR4  | 5        | 5          | 5          | 5        | 4         | 4.8     |      |
+| FR5  | 5        | 5          | 5          | 5        | 5         | 5.0     |      |
+| FR6  | 5        | 5          | 5          | 5        | 5         | 5.0     |      |
+| FR7  | 4        | 3          | 5          | 5        | 4         | 4.2     |      |
+| FR8  | 5        | 5          | 5          | 5        | 5         | 5.0     |      |
+| FR9  | 3        | 3          | 5          | 5        | 5         | 4.2     |      |
+| FR10 | 5        | 5          | 5          | 5        | 5         | 5.0     |      |
+| FR11 | 3        | 2          | 5          | 5        | 5         | 4.0     | X    |
+| FR12 | 4        | 4          | 5          | 5        | 5         | 4.6     |      |
+| FR13 | 5        | 5          | 5          | 5        | 5         | 5.0     |      |
+| FR14 | 5        | 4          | 5          | 5        | 5         | 4.8     |      |
+| FR15 | 4        | 4          | 5          | 4        | 3         | 4.0     |      |
+| FR16 | 4        | 4          | 5          | 5        | 3         | 4.2     |      |
+| FR17 | 4        | 4          | 5          | 5        | 4         | 4.4     |      |
+| FR18 | 3        | 2          | 5          | 5        | 4         | 3.8     | X    |
 
 **Legend:** 1=Poor, 3=Acceptable, 5=Excellent
 **Flag:** X = Score < 3 in one or more categories
@@ -314,6 +322,7 @@ All four journeys have full FR coverage via the Journey Requirements Summary tab
 **Assessment:** Good
 
 **Strengths:**
+
 - Clear narrative arc from vision through requirements — the document tells a coherent story
 - Explicit Journey Requirements Summary table bridges user journeys to capabilities effectively
 - Consistent formatting with ## Level 2 headers throughout
@@ -322,18 +331,21 @@ All four journeys have full FR coverage via the Journey Requirements Summary tab
 - Risk Mitigation section proactively addresses scope creep (the primary risk for this project)
 
 **Areas for Improvement:**
+
 - Product Scope appears after Web App Specific Requirements, disrupting logical flow (scope should precede technical details)
 - No explicit "Problem Statement" section — it's embedded in the Executive Summary but not called out separately
 
 ### Dual Audience Effectiveness
 
 **For Humans:**
+
 - Executive-friendly: Strong — executives can quickly grasp vision, scope, and success criteria
 - Developer clarity: Strong — FRs are actionable and granular enough to build from
 - Designer clarity: Strong — user journeys provide detailed interaction flows for design work
 - Stakeholder decision-making: Strong — MVP boundaries are explicit, scope creep risk addressed
 
 **For LLMs:**
+
 - Machine-readable structure: Strong — consistent ## headers, numbered FRs, structured tables
 - UX readiness: Strong — user journeys describe complete flows with enough detail for UX generation
 - Architecture readiness: Strong — FRs, NFRs, and technical requirements provide clear architecture inputs
@@ -343,15 +355,15 @@ All four journeys have full FR coverage via the Journey Requirements Summary tab
 
 ### BMAD PRD Principles Compliance
 
-| Principle | Status | Notes |
-|-----------|--------|-------|
-| Information Density | Met | 0 filler/wordy/redundant violations |
-| Measurability | Partial | 12 violations total (7 FR + 5 NFR), many minor/borderline |
-| Traceability | Met | Strong chain with explicit Journey Requirements Summary table |
-| Domain Awareness | Met | Correctly identified as general/low complexity |
-| Zero Anti-Patterns | Met | No conversational filler, wordy, or redundant phrases detected |
-| Dual Audience | Met | Well-structured for both human readers and LLM consumption |
-| Markdown Format | Met | Clean, professional, consistent structure |
+| Principle           | Status  | Notes                                                          |
+| ------------------- | ------- | -------------------------------------------------------------- |
+| Information Density | Met     | 0 filler/wordy/redundant violations                            |
+| Measurability       | Partial | 12 violations total (7 FR + 5 NFR), many minor/borderline      |
+| Traceability        | Met     | Strong chain with explicit Journey Requirements Summary table  |
+| Domain Awareness    | Met     | Correctly identified as general/low complexity                 |
+| Zero Anti-Patterns  | Met     | No conversational filler, wordy, or redundant phrases detected |
+| Dual Audience       | Met     | Well-structured for both human readers and LLM consumption     |
+| Markdown Format     | Met     | Clean, professional, consistent structure                      |
 
 **Principles Met:** 6/7 (1 partial)
 
@@ -360,6 +372,7 @@ All four journeys have full FR coverage via the Journey Requirements Summary tab
 **Rating:** 4/5 - Good
 
 **Scale:**
+
 - 5/5 - Excellent: Exemplary, ready for production use
 - **4/5 - Good: Strong with minor improvements needed** <--
 - 3/5 - Adequate: Acceptable but needs refinement
@@ -426,6 +439,7 @@ No template variables remaining ✓
 
 **Critical Gaps:** 0
 **Minor Gaps:** 2
+
 - User Success criteria are qualitative rather than quantitative (acceptable for UX dimensions)
 - 3 NFRs lack specific measurable criteria (flagged in earlier validation steps)
 

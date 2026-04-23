@@ -96,14 +96,14 @@ The core experience loop is: **capture a task → work on it → mark it done**.
 
 ### Emotional Journey Mapping
 
-| Moment | Desired Feeling |
-|---|---|
-| First visit (empty state) | Welcomed, curious, invited to start |
-| Adding first todo | Immediate satisfaction — thought captured instantly |
-| Building a list | Productive, organized, in control |
-| Completing a task | Celebratory — a small moment of accomplishment |
-| Returning to the app | Familiar, trustworthy — everything is where they left it |
-| Something goes wrong | Reassured, not alarmed — clear path to recovery |
+| Moment                    | Desired Feeling                                          |
+| ------------------------- | -------------------------------------------------------- |
+| First visit (empty state) | Welcomed, curious, invited to start                      |
+| Adding first todo         | Immediate satisfaction — thought captured instantly      |
+| Building a list           | Productive, organized, in control                        |
+| Completing a task         | Celebratory — a small moment of accomplishment           |
+| Returning to the app      | Familiar, trustworthy — everything is where they left it |
+| Something goes wrong      | Reassured, not alarmed — clear path to recovery          |
 
 ### Micro-Emotions
 
@@ -131,12 +131,14 @@ The core experience loop is: **capture a task → work on it → mark it done**.
 ### Inspiring Products Analysis
 
 **Todoist**
+
 - **Core UX strength:** Task entry is fast and frictionless — type, hit Enter, done. The input field is always prominent and ready.
 - **Progressive complexity:** Advanced features (projects, labels, priorities, natural language dates) exist but never block the basic flow. A new user can be productive in seconds.
 - **What keeps users coming back:** Reliability and speed. The app loads fast, syncs reliably, and the core loop (add → complete) never has friction.
 - **Completion feedback:** Satisfying checkmark animation with a brief visual celebration when tasks are completed.
 
 **Transferable lessons for bmad-todo:**
+
 - The always-visible, always-ready input field pattern
 - Task entry via Enter key with no intermediate steps
 - Completion animation as a micro-reward
@@ -145,14 +147,17 @@ The core experience loop is: **capture a task → work on it → mark it done**.
 ### Transferable UX Patterns
 
 **Input Patterns:**
+
 - **Persistent input field** — the text input is always visible at the top (or a prominent fixed position), not hidden behind a button or modal. Reduces friction to zero for the most common action.
 - **Enter to submit** — keyboard submission is the primary path. No need to reach for a button (though a button exists for mobile/discovery).
 
 **List Patterns:**
+
 - **Single-column task list** — tasks in a vertical list with generous touch targets. Each row shows the task text, a completion toggle, and a delete action.
 - **Visual completion toggle** — checkbox or circle that animates on tap/click, providing immediate satisfying feedback.
 
 **Feedback Patterns:**
+
 - **Inline task appearance** — new tasks appear in the list immediately with a subtle entrance animation, confirming the action succeeded.
 - **Completion transition** — completed tasks get a visual treatment (strikethrough, opacity change, color shift) and move to the completed section with a brief animation.
 
@@ -167,16 +172,19 @@ The core experience loop is: **capture a task → work on it → mark it done**.
 ### Design Inspiration Strategy
 
 **Adopt:**
+
 - Always-visible input field at a prominent position — directly from Todoist's core pattern
 - Enter-to-submit as primary keyboard interaction
 - Satisfying completion animation as micro-reward
 - Clean single-column list layout
 
 **Adapt:**
+
 - Todoist's completion animation is subtle — bmad-todo can be slightly more celebratory given our "fun and celebratory" emotional goal, while staying simple
 - Todoist separates completed tasks into a collapsible section — bmad-todo uses a permanently visible completed section for clarity
 
 **Avoid:**
+
 - Any pattern that adds steps between intent and action (modals, confirmation dialogs, hidden inputs)
 - Visual complexity that implies features that don't exist
 - Feedback mechanisms that interrupt flow (toasts, alerts) when visual state changes suffice
@@ -225,12 +233,14 @@ The defining experience of bmad-todo is the capture-and-complete loop. Users des
 Users approach bmad-todo with the mental model of a **physical checklist** — paper and pen. This is one of the most universally understood interaction patterns in existence. No onboarding, no education, no metaphor translation required.
 
 **What users expect:**
+
 - A place to write things down (input field)
 - A way to check things off (completion toggle)
 - A way to remove things (delete)
 - Their list to be there when they come back (persistence)
 
 **Where bmad-todo exceeds the physical model:**
+
 - Adding a task is faster than writing — type and hit Enter
 - Organization is automatic — completed items separate themselves
 - The completion moment is more satisfying than a pen stroke — visual celebration
@@ -247,6 +257,7 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 ### Pattern Analysis
 
 **Fully established patterns — no novel UX required:**
+
 - Text input with Enter-to-submit (universal web pattern)
 - Checkbox/toggle for completion (universal checklist pattern)
 - Delete action on list items (universal list management)
@@ -254,6 +265,7 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 - Active/completed section separation (common task app pattern)
 
 **Our unique twist within familiar patterns:**
+
 - Celebratory completion animation that makes checking off a task feel like a small win
 - Empty state that feels welcoming and inviting rather than barren
 - Error states that reassure rather than alarm
@@ -262,24 +274,28 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 ### Experience Mechanics
 
 **1. Task Capture (Add)**
+
 - **Initiation:** Input field is always visible and prominent. Placeholder text invites action (e.g., "What needs to be done?")
 - **Interaction:** User types task description, presses Enter (keyboard) or taps submit button (mobile)
 - **Feedback:** New task appears immediately at the top of the active list with a subtle entrance animation
 - **Completion:** Input field clears, ready for the next task. Focus remains on the input field for rapid sequential entry.
 
 **2. Task Completion (Toggle)**
+
 - **Initiation:** User sees an unchecked circle/checkbox next to each active task
 - **Interaction:** Single tap/click on the toggle
 - **Feedback:** Satisfying animation — checkmark appears, task text gets strikethrough/opacity treatment, task transitions to the completed section with a brief celebratory animation
 - **Completion:** Task is visually in the completed section. The active list updates. No further action needed.
 
 **3. Task Uncomplete (Toggle Back)**
+
 - **Initiation:** User sees a checked circle/checkbox next to each completed task
 - **Interaction:** Single tap/click on the toggle
 - **Feedback:** Task transitions back to the active section with a subtle animation. Checkmark and strikethrough removed.
 - **Completion:** Task is back in the active list, ready to be worked on again.
 
 **4. Task Deletion**
+
 - **Initiation:** Delete control is visible on each task row (icon or button), discoverable but not competing with the completion toggle
 - **Interaction:** Single tap/click on delete
 - **Feedback:** Task exits with a brief removal animation. No confirmation dialog.
@@ -292,10 +308,12 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 **Palette Direction:** Cool tones with a vibrant accent for interactive moments
 
 **Primary Colors:**
+
 - **Primary:** Teal/cyan accent (e.g., `#0EA5E9` sky-500 range) — used for the completion toggle, submit button, and interactive highlights. Vibrant enough to feel fun, cool enough to stay calm.
 - **Primary Hover:** Deeper teal (e.g., `#0284C7` sky-600) — clear hover state feedback
 
 **Neutral Colors:**
+
 - **Background:** Very light cool gray (e.g., `#F8FAFC` slate-50) — airy, not stark white
 - **Surface:** White (`#FFFFFF`) — card/list backgrounds for subtle elevation
 - **Text Primary:** Dark cool gray (e.g., `#1E293B` slate-800) — high readability without harsh black
@@ -303,11 +321,13 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 - **Border:** Light cool gray (e.g., `#E2E8F0` slate-200) — subtle separation without visual noise
 
 **Semantic Colors:**
+
 - **Success/Completion:** Soft green (e.g., `#10B981` emerald-500) — completion toggle filled state, celebratory moment
 - **Error:** Warm coral (e.g., `#F43F5E` rose-500) — validation errors, server failure states. Noticeable but not alarming at this saturation.
 - **Completed text:** Medium gray with reduced opacity (e.g., `#94A3B8` slate-400 + strikethrough) — clearly "done" without disappearing
 
 **Contrast Compliance:**
+
 - All text/background combinations meet WCAG AA minimum (4.5:1 for body text, 3:1 for large text)
 - Interactive elements meet 3:1 contrast against adjacent colors
 
@@ -320,6 +340,7 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 - **Single font family** — one font, two weights. No typographic complexity.
 
 **Type Scale:**
+
 - **App title:** 24px / 1.2 line-height / semibold (600)
 - **Section headers** ("Active", "Completed"): 14px / 1.4 / semibold (600) / uppercase tracking / text-secondary color
 - **Task text:** 16px / 1.5 / regular (400) — comfortable reading size on both desktop and mobile
@@ -334,6 +355,7 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 **Base Unit:** 8px
 
 **Spacing Scale:**
+
 - `xs`: 4px — tight internal spacing (icon-to-text in a button)
 - `sm`: 8px — compact spacing (between inline elements)
 - `md`: 16px — standard spacing (between list items, form elements)
@@ -342,6 +364,7 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 - `2xl`: 48px — generous spacing (page margins, top/bottom padding)
 
 **Layout Structure:**
+
 - **Max content width:** 640px — centered on desktop, keeping the list readable and not stretched across wide screens
 - **Page padding:** 24px (desktop), 16px (mobile)
 - **Card/list padding:** 16px internal padding
@@ -350,6 +373,7 @@ Users approach bmad-todo with the mental model of a **physical checklist** — p
 - **Section gap:** 32px between Active and Completed sections
 
 **Layout Principles:**
+
 - Generous white space throughout — the app should feel open and breathable
 - Single column, centered — no sidebars, no multi-column layouts
 - Content has room to expand vertically without feeling cramped
@@ -391,6 +415,7 @@ The final direction combines:
 ### Design Corrections
 
 **Timestamp contrast fix:** Secondary text color across all mockups was too low contrast against backgrounds. The visual foundation is updated:
+
 - On light backgrounds: use `#64748B` (slate-500) instead of `#CBD5E1` (slate-300) for timestamps and secondary text
 - Ensures WCAG AA compliance for small text (4.5:1 minimum)
 
@@ -447,6 +472,7 @@ flowchart TD
 ```
 
 **Key UX moments:**
+
 - Empty state must feel welcoming, not barren — clear invitation to create first task
 - First task creation must feel instant (< 16ms UI response)
 - First completion animation is the "hook" moment — make it satisfying
@@ -483,6 +509,7 @@ flowchart TD
 ```
 
 **Key UX moments:**
+
 - List loads quickly and is immediately scannable
 - All four actions (add, complete, uncomplete, delete) are single-interaction with instant feedback
 - Active and Completed sections stay clearly separated regardless of list size
@@ -508,6 +535,7 @@ flowchart TD
 ```
 
 **Key UX moments:**
+
 - Validation is client-side for immediate feedback — no server round-trip for empty input
 - Error state is calm and clear — input border changes color, inline message appears (e.g., "Please enter a task description")
 - Error clears automatically as user begins typing — no need to dismiss anything
@@ -534,6 +562,7 @@ flowchart TD
 ```
 
 **Key UX moments:**
+
 - Transition to empty state is smooth, not abrupt — the last task animates out, then the empty state fades in
 - Two empty state variants: (1) full empty — no tasks at all, welcoming invitation; (2) active-empty — no active tasks but completed tasks still visible
 - Empty state keeps the input field prominent — the path forward is always obvious
@@ -563,6 +592,7 @@ flowchart TD
 Since bmad-todo uses a utility-first approach (no pre-built component library), all components are built from design tokens (colors, spacing, typography, border radius) defined in the Visual Foundation. No third-party component library gap analysis needed — everything is custom but simple.
 
 **Foundation primitives used across all components:**
+
 - Design tokens: color palette, spacing scale, typography scale, border radius
 - CSS transitions for all animations (no animation library needed)
 - Semantic HTML elements as the base for every component
@@ -576,13 +606,14 @@ Since bmad-todo uses a utility-first approach (no pre-built component library), 
 **Content:** Placeholder text ("What needs to be done?"), user-typed task description
 **Actions:** Type text, submit via Enter key or Add button click/tap
 **States:**
+
 - **Default:** Input with placeholder, Add button in primary color
 - **Focused:** Input border changes to primary color, subtle shadow
 - **Error:** Input border changes to error color, inline error message appears below ("Please enter a task description")
 - **Submitting:** Brief disabled state during optimistic update (< 16ms, may not be perceptible)
-**Variants:** None — single variant, responsive width
-**Accessibility:** `<form>` with `<input type="text">` and `<button type="submit">`. Label via `aria-label` on input. Error message linked via `aria-describedby`. Focus managed: after submit, focus returns to input.
-**Interaction:** Enter key submits on desktop. Add button is the primary tap target on mobile. Input clears on successful submit. Focus remains on input for rapid sequential entry.
+  **Variants:** None — single variant, responsive width
+  **Accessibility:** `<form>` with `<input type="text">` and `<button type="submit">`. Label via `aria-label` on input. Error message linked via `aria-describedby`. Focus managed: after submit, focus returns to input.
+  **Interaction:** Enter key submits on desktop. Add button is the primary tap target on mobile. Input clears on successful submit. Focus remains on input for rapid sequential entry.
 
 #### 2. TaskRow
 
@@ -591,14 +622,15 @@ Since bmad-todo uses a utility-first approach (no pre-built component library), 
 **Content:** Task description text, creation timestamp in relative format
 **Actions:** Toggle completion, delete task
 **States:**
+
 - **Default (Active):** White card, primary text color, unchecked circle toggle, subtle shadow
 - **Hover:** Card lifts slightly (shadow increase), subtle translateX shift (2-4px right)
 - **Completed:** Checked toggle with green fill + checkmark, strikethrough text in secondary color, reduced visual weight
 - **Deleting:** Exit animation (fade + slide out)
 - **Entering:** Entrance animation (fade + slide in from top)
-**Variants:** Active variant and Completed variant (determined by task completion status)
-**Accessibility:** Each row is a `<li>` within a `<ul>`. Toggle is `<button>` with `aria-label="Mark [task] as complete"` / `"Mark [task] as incomplete"`. Delete is `<button>` with `aria-label="Delete [task]"`. Timestamp uses `<time>` element.
-**Interaction:** Toggle and delete are separate tap/click targets. Both meet 44px minimum touch target. Delete button is always visible (not hidden on hover — mobile has no hover).
+  **Variants:** Active variant and Completed variant (determined by task completion status)
+  **Accessibility:** Each row is a `<li>` within a `<ul>`. Toggle is `<button>` with `aria-label="Mark [task] as complete"` / `"Mark [task] as incomplete"`. Delete is `<button>` with `aria-label="Delete [task]"`. Timestamp uses `<time>` element.
+  **Interaction:** Toggle and delete are separate tap/click targets. Both meet 44px minimum touch target. Delete button is always visible (not hidden on hover — mobile has no hover).
 
 #### 3. CompletionToggle
 
@@ -606,12 +638,13 @@ Since bmad-todo uses a utility-first approach (no pre-built component library), 
 **Anatomy:** Circular button, 24px diameter, contains checkmark when completed
 **Content:** Empty (unchecked) or checkmark icon (checked)
 **States:**
+
 - **Unchecked:** Circle with border in `#CBD5E1`, empty interior
 - **Unchecked Hover:** Border changes to primary color
 - **Checked:** Circle fills with success green (`#10B981`), white checkmark appears with bouncy scale animation (scale 1 → 1.3 → 1)
 - **Unchecking:** Reverse animation, green drains, checkmark fades
-**Accessibility:** `<button role="checkbox" aria-checked="true|false">` with `aria-label` including task text.
-**Interaction:** Single click/tap toggles state. Animation duration ~300ms. Respects `prefers-reduced-motion` (instant state change, no animation).
+  **Accessibility:** `<button role="checkbox" aria-checked="true|false">` with `aria-label` including task text.
+  **Interaction:** Single click/tap toggles state. Animation duration ~300ms. Respects `prefers-reduced-motion` (instant state change, no animation).
 
 #### 4. SectionHeader
 
@@ -629,13 +662,14 @@ Since bmad-todo uses a utility-first approach (no pre-built component library), 
 **Anatomy:** Centered content area with message text, positioned below the input field
 **Content:** Welcoming message (e.g., "No tasks yet — type one above to get started")
 **States:**
+
 - **Full empty:** No tasks at all — primary welcoming message
 - **Active-empty:** No active tasks, but completed tasks exist — lighter message (e.g., "All caught up!")
 - **Entering:** Fade-in animation when last task is removed
 - **Exiting:** Fade-out when first task is created
-**Variants:** Full empty and Active-empty
-**Accessibility:** `aria-live="polite"` so screen readers announce the state change. Message is semantic paragraph text.
-**Interaction:** None — the input field above is the call to action.
+  **Variants:** Full empty and Active-empty
+  **Accessibility:** `aria-live="polite"` so screen readers announce the state change. Message is semantic paragraph text.
+  **Interaction:** None — the input field above is the call to action.
 
 #### 6. LoadingState
 
@@ -652,17 +686,19 @@ Since bmad-todo uses a utility-first approach (no pre-built component library), 
 **Anatomy:** Centered content area with error message + retry action
 **Content:** Calm error message (e.g., "Couldn't load your tasks — please try again") + Retry button
 **States:**
+
 - **Fetch error:** Failed to load tasks on initial load — shows retry button
 - **Action error:** A specific operation (create, complete, delete) failed — inline error near the affected task, optimistic update reverted
-**Variants:** Full-page error (fetch failure) and inline error (action failure)
-**Accessibility:** `role="alert"` for error messages. Retry button is focusable and clearly labeled.
-**Interaction:** Retry button triggers a new fetch attempt. Inline errors auto-dismiss after a timeout or on next successful action.
+  **Variants:** Full-page error (fetch failure) and inline error (action failure)
+  **Accessibility:** `role="alert"` for error messages. Retry button is focusable and clearly labeled.
+  **Interaction:** Retry button triggers a new fetch attempt. Inline errors auto-dismiss after a timeout or on next successful action.
 
 ### Component Implementation Strategy
 
 **Build approach:** All components built from semantic HTML + utility classes/design tokens. No component library dependency. Each component is a single, self-contained unit.
 
 **Consistency rules:**
+
 - All border radius: 12-16px (cards), 50% (toggle circle)
 - All transitions: 200-300ms ease
 - All touch targets: minimum 44px
@@ -670,6 +706,7 @@ Since bmad-todo uses a utility-first approach (no pre-built component library), 
 - All animations: respect `prefers-reduced-motion`
 
 **Component composition:** The entire app UI is composed from these 7 components:
+
 ```
 Page
 ├── TaskInput
@@ -696,15 +733,18 @@ Page
 ### Button Hierarchy
 
 **Primary Action:** Filled button with primary color background (`#0EA5E9`), white text, 12px border radius. Used for: Add button on TaskInput.
+
 - Hover: Darken to `#0284C7`
 - Active: Scale down slightly (0.98)
 - Disabled: 50% opacity, no pointer events
 
 **Destructive Action:** Transparent background, `#CBD5E1` icon color, no border. Used for: Delete button on TaskRow.
+
 - Hover: Light red background (`#FEE2E2`), icon turns `#F43F5E`
 - No disabled state needed
 
 **Toggle Action:** Circular border-only button. Used for: CompletionToggle.
+
 - States defined in CompletionToggle component spec
 - Not a traditional button visually, but behaves as one for accessibility
 
@@ -713,12 +753,14 @@ Page
 ### Feedback Patterns
 
 **Optimistic UI (all actions):**
+
 - UI updates immediately on user action (< 16ms)
 - Server request fires in background
 - If server succeeds: no additional feedback needed — the UI is already correct
 - If server fails: revert UI change + show inline error
 
 **Success feedback — via visual state change only:**
+
 - Task created: new row appears with entrance animation (slide in + fade, 200ms)
 - Task completed: checkmark animation + strikethrough + move to Completed (300ms)
 - Task uncompleted: reverse animation + move to Active (200ms)
@@ -726,12 +768,14 @@ Page
 - No toasts, no banners, no "Success!" messages. The visual change IS the confirmation.
 
 **Error feedback — inline and calm:**
+
 - **Validation error:** Input border turns error color (`#F43F5E`), message appears below input in error color, 14px text. Auto-clears when user begins typing.
 - **Server error (action):** Affected task row briefly flashes with subtle error indicator. Optimistic change reverts. Small inline error text appears near the task (e.g., "Couldn't save — try again"). Auto-dismisses after 5 seconds or on next successful action.
 - **Server error (fetch):** Full ErrorState component replaces task list. Retry button provided.
 - No red alert banners, no modal error dialogs, no alarming language. Tone is always: "Something didn't work, here's how to fix it."
 
 **Loading feedback:**
+
 - Initial load: LoadingState component (skeleton shimmer or subtle spinner)
 - Action loading: not visible — optimistic UI means the user never waits
 - If server is slow (> 2 seconds), no special indicator — the optimistic UI is already showing the expected result
@@ -741,12 +785,14 @@ Page
 **Task input is the only form in the app.** These patterns apply to it:
 
 **Submission:**
+
 - Enter key submits (desktop primary path)
 - Add button submits (mobile primary path, desktop secondary)
 - Submission clears input and returns focus to input field
 - Empty/whitespace submissions are blocked client-side
 
 **Validation:**
+
 - Validation runs on submit, not on every keystroke
 - Single validation rule: input must contain non-whitespace characters
 - Error state: input border → error color, inline message below
@@ -754,6 +800,7 @@ Page
 - No asterisks, no "required" labels — there's only one field and it's obvious
 
 **Input behavior:**
+
 - Placeholder text: "What needs to be done?" in secondary text color
 - Placeholder disappears on focus (standard browser behavior)
 - No character limit in MVP
@@ -763,18 +810,18 @@ Page
 
 **All state transitions follow consistent timing and easing:**
 
-| Transition | Duration | Easing | Animation |
-|---|---|---|---|
-| Task enters list | 200ms | ease-out | Fade in + slide down from top |
-| Task completes | 300ms | ease-in-out | Checkmark pop (scale 1→1.3→1) + text strikethrough + move to Completed section |
-| Task uncompletes | 200ms | ease-out | Reverse check + move to Active section |
-| Task deletes | 200ms | ease-out | Fade out + slide right |
-| Empty state appears | 300ms | ease-out | Fade in (after last task exit animation completes) |
-| Empty state disappears | 150ms | ease-in | Fade out (before first task entrance animation) |
-| Error state appears | 150ms | ease-out | Fade in |
-| Error state clears | 150ms | ease-in | Fade out |
-| Input error appears | 150ms | ease-out | Fade in + slight slide down |
-| Input error clears | 100ms | ease-in | Fade out |
+| Transition             | Duration | Easing      | Animation                                                                      |
+| ---------------------- | -------- | ----------- | ------------------------------------------------------------------------------ |
+| Task enters list       | 200ms    | ease-out    | Fade in + slide down from top                                                  |
+| Task completes         | 300ms    | ease-in-out | Checkmark pop (scale 1→1.3→1) + text strikethrough + move to Completed section |
+| Task uncompletes       | 200ms    | ease-out    | Reverse check + move to Active section                                         |
+| Task deletes           | 200ms    | ease-out    | Fade out + slide right                                                         |
+| Empty state appears    | 300ms    | ease-out    | Fade in (after last task exit animation completes)                             |
+| Empty state disappears | 150ms    | ease-in     | Fade out (before first task entrance animation)                                |
+| Error state appears    | 150ms    | ease-out    | Fade in                                                                        |
+| Error state clears     | 150ms    | ease-in     | Fade out                                                                       |
+| Input error appears    | 150ms    | ease-out    | Fade in + slight slide down                                                    |
+| Input error clears     | 100ms    | ease-in     | Fade out                                                                       |
 
 **Reduced motion:** When `prefers-reduced-motion: reduce` is active, all animations are replaced with instant state changes (0ms duration). Visual states still change — only motion is removed.
 
@@ -783,17 +830,20 @@ Page
 ### Interaction Patterns
 
 **Hover effects (desktop only):**
+
 - Task row: subtle translateX shift (2-4px right) + shadow increase
 - Buttons: color change per button hierarchy above
 - No hover effects on mobile — all hover states are visual enhancements, not functional requirements
 
 **Focus management:**
+
 - After task creation: focus returns to input field
 - After task deletion: focus moves to the next task in the list, or to the input field if no tasks remain
 - Tab order: Input field → Add button → Active task toggles (top to bottom) → Active task delete buttons → Completed task toggles → Completed task delete buttons
 - Focus rings: 2px outline in primary color with 2px offset, visible on all interactive elements during keyboard navigation
 
 **Touch targets:**
+
 - All interactive elements: minimum 44px × 44px touch area
 - Spacing between adjacent touch targets: minimum 8px to prevent accidental taps
 - CompletionToggle visual size is 24px but touch target extends to 44px via padding
@@ -805,24 +855,28 @@ Page
 **Approach:** Same layout at every breakpoint. bmad-todo's single-column, centered design means no layout shifts, no collapsing sidebars, no reflow. The content area narrows and padding adjusts — that's it.
 
 **Desktop (1024px+):**
+
 - Content centered at max-width 640px
 - 24px page padding
 - Generous white space around the content column
 - Hover effects active on task rows and buttons
 
 **Tablet (768px-1023px):**
+
 - Same layout, same max-width constraint
 - 24px page padding
 - Touch targets already meet 44px minimum
 - Hover effects still active (stylus/trackpad use cases)
 
 **Mobile (320px-767px):**
+
 - Content fills available width
 - 16px page padding (reduced from 24px to maximize content space)
 - No hover effects — all hover states are visual enhancements only, never functional
 - Input field and Add button stack horizontally (same as desktop) — the row fits comfortably at 320px with current sizing
 
 **What stays the same across all breakpoints:**
+
 - Single-column layout, centered
 - Component structure and hierarchy
 - Typography scale (16px base — no scaling needed)
@@ -834,11 +888,11 @@ Page
 
 **Two breakpoints, mobile-first:**
 
-| Token | Min width | Padding | Notes |
-|---|---|---|---|
-| `base` | 0px | 16px | Mobile default — all styles start here |
-| `md` | 768px | 24px | Tablet/desktop — padding increases |
-| `lg` | 1024px | 24px | Desktop — no layout change, hover effects active |
+| Token  | Min width | Padding | Notes                                            |
+| ------ | --------- | ------- | ------------------------------------------------ |
+| `base` | 0px       | 16px    | Mobile default — all styles start here           |
+| `md`   | 768px     | 24px    | Tablet/desktop — padding increases               |
+| `lg`   | 1024px    | 24px    | Desktop — no layout change, hover effects active |
 
 **Why only two functional breakpoints:** The layout doesn't change — only padding adjusts at 768px. The 1024px breakpoint exists only to enable hover effects via `@media (hover: hover)` rather than a width query. This keeps the CSS simple and the experience consistent.
 
@@ -851,6 +905,7 @@ Page
 This is the industry standard and aligns with the PRD's accessibility requirements. AAA is unnecessary for a personal productivity tool with a simple UI.
 
 **Semantic HTML structure:**
+
 ```html
 <main>
   <h1>bmad-todo</h1>
@@ -879,12 +934,14 @@ This is the industry standard and aligns with the PRD's accessibility requiremen
 ```
 
 **Keyboard navigation:**
+
 - Tab moves through all interactive elements in logical order
 - Enter/Space activates buttons (submit, toggle, delete)
 - No custom keyboard shortcuts in MVP — standard browser behavior only
 - Skip link not needed — the page has minimal content before the input field
 
 **Screen reader support:**
+
 - `aria-live="polite"` on task list regions — announces when tasks are added, completed, or deleted
 - `aria-live="polite"` on empty state — announces when list becomes empty
 - `role="alert"` on error messages — announces errors immediately
@@ -892,12 +949,14 @@ This is the industry standard and aligns with the PRD's accessibility requiremen
 - `aria-label` on all buttons includes task text for context (e.g., "Delete: Buy groceries")
 
 **Color and contrast:**
+
 - All text meets 4.5:1 contrast ratio (AA for normal text)
 - Interactive elements meet 3:1 contrast against adjacent colors
 - Completion status communicated via strikethrough + section placement + color, not color alone
 - Error states communicated via text message + border color, not color alone
 
 **Motion:**
+
 - All animations respect `prefers-reduced-motion: reduce`
 - Reduced motion: instant state changes, no animations, visual states still update
 - No auto-playing animations, no infinite loops, no parallax
@@ -905,12 +964,14 @@ This is the industry standard and aligns with the PRD's accessibility requiremen
 ### Testing Strategy
 
 **Responsive testing:**
+
 - Test at 320px, 375px, 768px, 1024px, 1440px widths
 - Test on actual iOS Safari and Android Chrome (rendering differences)
 - Verify touch targets work at all sizes
 - Confirm input/button row doesn't overflow at 320px
 
 **Accessibility testing:**
+
 - Automated: axe-core or similar tool in CI pipeline — catches ~30-40% of issues
 - Keyboard: complete all four journeys using only keyboard (Tab, Enter, Space)
 - Screen reader: test with VoiceOver (macOS/iOS) — verify task list announcements, error announcements, state changes
@@ -920,17 +981,20 @@ This is the industry standard and aligns with the PRD's accessibility requiremen
 ### Implementation Guidelines
 
 **CSS approach:**
+
 - Mobile-first: base styles are mobile, `@media (min-width: 768px)` adds tablet/desktop adjustments
 - Use `rem` for font sizes, `px` for borders and shadows, `%` or `max-width` for layout
 - Use `@media (hover: hover)` for hover effects — don't assume hover capability from screen width
 - Use `@media (prefers-reduced-motion: reduce)` to disable animations
 
 **HTML approach:**
+
 - Semantic elements first: `<main>`, `<section>`, `<h1>`-`<h2>`, `<ul>/<li>`, `<form>`, `<button>`, `<time>`
 - ARIA only when semantic HTML isn't sufficient (e.g., `aria-checked` on toggle, `aria-live` on dynamic regions)
 - No `<div>` soup — every container should have semantic meaning or be a styling wrapper with no ARIA role
 
 **Focus management:**
+
 - Use native focus behavior where possible — don't override browser defaults unnecessarily
 - Programmatically move focus only when the DOM changes and the user's context needs to follow (e.g., after deletion, focus the next item)
 - Never remove focus outlines globally — style them with the primary color instead

@@ -3,3 +3,9 @@ dist/
 .env
 data/*.db
 *.tsbuildinfo
+
+# Playwright
+e2e/.tmp/
+test-results/
+playwright-report/
+playwright/.cache/

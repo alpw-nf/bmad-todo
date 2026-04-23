@@ -24,7 +24,7 @@ so that the application is ready for me to interact with.
   - [x] Create root `package.json` with `workspaces: ["client", "server"]`
   - [x] Create root `tsconfig.base.json` with TypeScript strict mode
   - [x] Create `.env.example` with `PORT=3001` and `DATABASE_PATH=./data/todos.db`
-  - [x] Create `.gitignore` (node_modules, dist, .env, data/*.db)
+  - [x] Create `.gitignore` (node_modules, dist, .env, data/\*.db)
   - [x] Create `data/.gitkeep` for SQLite directory
 - [x] Task 2: Scaffold frontend with Vite React-TS (AC: #1, #2)
   - [x] Run `npm create vite@latest client -- --template react-ts`
@@ -101,6 +101,7 @@ so that the application is ready for me to interact with.
 ### Architecture Compliance
 
 **Project structure — follow exactly:**
+
 ```
 bmad-todo/
 ├── package.json                    # Root workspace config + dev scripts
@@ -146,6 +147,7 @@ bmad-todo/
 ### Critical Patterns to Follow
 
 **Naming conventions:**
+
 - DB columns: `snake_case` (`created_at`, `completed`)
 - API/JSON fields: `camelCase` (`createdAt`, `completed`)
 - Components: `PascalCase` files and exports
@@ -154,6 +156,7 @@ bmad-todo/
 - Constants: `UPPER_SNAKE_CASE`
 
 **Database schema (implement in `db.ts`):**
+
 ```sql
 CREATE TABLE IF NOT EXISTS todos (
   id TEXT PRIMARY KEY,
@@ -166,18 +169,22 @@ CREATE TABLE IF NOT EXISTS todos (
 **Server data boundary:** `db.ts` is the ONLY module that touches SQLite. DB `snake_case` -> API `camelCase` transformation happens in `db.ts`, not in routes.
 
 **API error response format (define in `schema.ts`):**
+
 ```json
 { "error": { "code": "VALIDATION_ERROR", "message": "..." } }
 ```
+
 Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 
 **TanStack Query setup in `main.tsx`:**
+
 ```tsx
 const queryClient = new QueryClient();
 // Wrap App with <QueryClientProvider client={queryClient}>
 ```
 
 **`useTodos` hook initial shape (in `hooks/useTodos.ts`):**
+
 - Uses `useQuery` with cache key `['todos']` and `GET /api/todos`
 - Returns `{ todos, isLoading, isError, error }`
 - Mutations will be added in Stories 1.3, 2.1, 3.1
@@ -185,6 +192,7 @@ const queryClient = new QueryClient();
 ### Design Token Implementation
 
 **Colors (Tailwind v4 — use CSS custom properties or direct values):**
+
 - Background: `#F8FAFC` (slate-50)
 - Surface/cards: `#FFFFFF`
 - Text primary: `#1E293B` (slate-800)
@@ -196,6 +204,7 @@ const queryClient = new QueryClient();
 - Error: `#F43F5E` (rose-500)
 
 **Typography:**
+
 - Font: Nunito (Google Fonts), fallback: `system-ui, -apple-system, sans-serif`
 - App title: 24px / semibold (600)
 - Section headers: 14px / semibold / uppercase
@@ -204,11 +213,13 @@ const queryClient = new QueryClient();
 - Error messages: 14px / regular / error color
 
 **Spacing (8px base):**
+
 - xs: 4px, sm: 8px, md: 16px, lg: 24px, xl: 32px, 2xl: 48px
 - Max content width: 640px centered
 - Page padding: 16px mobile, 24px desktop (breakpoint at 768px)
 
 **Responsive:**
+
 - Mobile-first CSS
 - `@media (min-width: 768px)` for padding increase
 - `@media (hover: hover)` for hover effects
@@ -238,6 +249,7 @@ const queryClient = new QueryClient();
 ### Vite Proxy Configuration
 
 In `vite.config.ts`:
+
 ```ts
 server: {
   proxy: {
@@ -248,6 +260,7 @@ server: {
   }
 }
 ```
+
 The proxy port must match the `PORT` value in `.env`.
 
 ### Test Strategy

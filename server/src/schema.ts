@@ -1,12 +1,20 @@
 import { z } from 'zod';
 
-export const createTodoSchema = z.object({
-  description: z.string().trim().min(1, 'Description must not be empty').max(500, 'Description too long'),
-});
+export const createTodoSchema = z
+  .object({
+    description: z
+      .string()
+      .trim()
+      .min(1, 'Description must not be empty')
+      .max(500, 'Description too long'),
+  })
+  .strict();
 
-export const updateTodoSchema = z.object({
-  completed: z.boolean(),
-});
+export const updateTodoSchema = z
+  .object({
+    completed: z.boolean(),
+  })
+  .strict();
 
 export interface Todo {
   id: string;

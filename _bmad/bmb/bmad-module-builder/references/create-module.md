@@ -30,6 +30,7 @@ For each skill, understand:
 > "I found one skill: **{skill-name}**. For single-skill modules, I recommend the **standalone self-registering** approach — instead of generating a separate setup skill, the registration logic is built directly into this skill via a setup reference file. When users pass `setup` or `configure` as an argument, the skill handles its own module registration.
 >
 > This means:
+>
 > - No separate `-setup` skill to maintain
 > - Simpler distribution (single skill folder + marketplace.json)
 > - Users install by adding the skill and running it with `setup`

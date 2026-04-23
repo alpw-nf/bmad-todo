@@ -126,14 +126,17 @@ FR16: Epic 3 — Error state on operation failure
 ## Epic List
 
 ### Epic 1: Capture and View Tasks
+
 A user can open the app, create todos with a text description, see them in a list with creation timestamps, and find everything still there when they return. Invalid input is prevented with clear feedback. A loading state keeps users oriented while data loads.
 **FRs covered:** FR1, FR2, FR6, FR7, FR10, FR11, FR12, FR13, FR15, FR17, FR18
 
 ### Epic 2: Complete and Organize Tasks
+
 A user can mark tasks as complete or incomplete with a satisfying toggle interaction. Active and completed tasks appear in clearly separated sections with distinct visual treatment.
 **FRs covered:** FR3, FR4, FR8, FR9
 
 ### Epic 3: Task Deletion & Edge States
+
 A user can delete tasks they no longer need. The app gracefully handles empty states when all tasks are removed, and communicates errors clearly with recovery paths when operations fail.
 **FRs covered:** FR5, FR14, FR16
 

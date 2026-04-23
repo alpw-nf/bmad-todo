@@ -52,9 +52,9 @@ export function getAllTodos(): Todo[] {
 }
 
 export function getTodoById(id: string): Todo | undefined {
-  const row = getDbOrThrow()
-    .prepare('SELECT * FROM todos WHERE id = ?')
-    .get(id) as TodoRow | undefined;
+  const row = getDbOrThrow().prepare('SELECT * FROM todos WHERE id = ?').get(id) as
+    | TodoRow
+    | undefined;
   return row ? toTodo(row) : undefined;
 }
 

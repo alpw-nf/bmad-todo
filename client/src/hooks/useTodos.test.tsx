@@ -1,0 +1,199 @@
+import { renderHook, waitFor, act } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
+import { describe, it, expect, beforeEach, afterEach, vi } from 'vitest';
+import type { ReactNode } from 'react';
+
+import { useTodos } from './useTodos';
+import type { Todo } from '../types/todo';
+
+function createWrapper() {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false } },
+  });
+  return {
+    queryClient,
+    wrapper: ({ children }: { children: ReactNode }) => (
+      <QueryClientProvider client={queryClient}>{children}</QueryClientProvider>
+    ),
+  };
+}
+
+function jsonResponse(body: unknown, init?: { status?: number }) {
+  return new Response(JSON.stringify(body), {
+    status: init?.status ?? 200,
+    headers: { 'Content-Type': 'application/json' },
+  });
+}
+
+describe('useTodos', () => {
+  beforeEach(() => {
+    vi.stubGlobal('fetch', vi.fn());
+  });
+
+  afterEach(() => {
+    vi.unstubAllGlobals();
+  });
+
+  it('loads todos via GET /api/todos', async () => {
+    const existing: Todo[] = [
+      {
+        id: 'a',
+        description: 'seeded',
+        completed: false,
+        createdAt: '2026-04-22T09:00:00.000Z',
+      },
+    ];
+    (globalThis.fetch as ReturnType<typeof vi.fn>).mockResolvedValue(jsonResponse(existing));
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+    expect(result.current.todos).toEqual(existing);
+    expect(globalThis.fetch).toHaveBeenCalledWith('/api/todos');
+  });
+
+  it('posts only { description } when addTodo is called', async () => {
+    const posted: Todo = {
+      id: 'server-id',
+      description: 'Buy groceries',
+      completed: false,
+      createdAt: '2026-04-22T10:00:00.000Z',
+    };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([])) // initial GET
+      .mockResolvedValueOnce(jsonResponse(posted, { status: 201 })) // POST
+      .mockResolvedValueOnce(jsonResponse([posted])); // re-fetch after invalidate
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.addTodo('Buy groceries');
+    });
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/todos', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ description: 'Buy groceries' }),
+      });
+    });
+  });
+
+  it('applies an optimistic update immediately on addTodo', async () => {
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce(jsonResponse([])); // initial GET
+
+    // Block POST so we can observe optimistic state before it resolves
+    let resolvePost: (value: Response) => void = () => {};
+    let postSettled = false;
+    const settlePost = (value: Response) => {
+      if (postSettled) return;
+      postSettled = true;
+      resolvePost(value);
+    };
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolvePost = resolve;
+        }),
+    );
+
+    const persisted: Todo = {
+      id: 'server-id',
+      description: 'new task',
+      completed: false,
+      createdAt: '2026-04-22T10:00:00.000Z',
+    };
+
+    const { wrapper, queryClient } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+
+    try {
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => {
+        result.current.addTodo('new task');
+      });
+
+      await waitFor(() => {
+        const cache = queryClient.getQueryData<Todo[]>(['todos']);
+        expect(cache?.[0]?.description).toBe('new task');
+        expect(cache?.[0]?.id).toMatch(/^optimistic-/);
+        expect(cache?.[0]?.completed).toBe(false);
+      });
+
+      // Let the POST resolve so the mutation finishes cleanly
+      fetchMock.mockResolvedValueOnce(jsonResponse([persisted])); // invalidation re-fetch
+      settlePost(jsonResponse(persisted, { status: 201 }));
+    } finally {
+      // Always settle so a failed assertion doesn't leak a pending promise into the next test
+      settlePost(jsonResponse(persisted, { status: 201 }));
+    }
+  });
+
+  it('rolls back the optimistic todo when the POST fails', async () => {
+    const existing: Todo[] = [
+      {
+        id: 'a',
+        description: 'seeded',
+        completed: false,
+        createdAt: '2026-04-22T09:00:00.000Z',
+      },
+    ];
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse(existing)) // initial GET
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: 'VALIDATION_ERROR', message: 'bad' } }, { status: 400 }),
+      ) // POST rejects
+      .mockResolvedValueOnce(jsonResponse(existing)); // invalidation re-fetch
+
+    const { wrapper, queryClient } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.addTodo('bad task');
+    });
+
+    // After settle, cache returns to exactly the previous snapshot
+    await waitFor(() => {
+      const cache = queryClient.getQueryData<Todo[]>(['todos']);
+      expect(cache).toEqual(existing);
+    });
+  });
+
+  it('invalidates the todos query on settle (fires a re-fetch)', async () => {
+    const persisted: Todo = {
+      id: 'server-id',
+      description: 'new task',
+      completed: false,
+      createdAt: '2026-04-22T10:00:00.000Z',
+    };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([])) // initial GET
+      .mockResolvedValueOnce(jsonResponse(persisted, { status: 201 })) // POST
+      .mockResolvedValueOnce(jsonResponse([persisted])); // re-fetch
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.addTodo('new task');
+    });
+
+    await waitFor(() => {
+      const getCalls = fetchMock.mock.calls.filter((c) => {
+        const init = c[1] as RequestInit | undefined;
+        return c[0] === '/api/todos' && (init?.method ?? 'GET') === 'GET';
+      });
+      expect(getCalls.length).toBeGreaterThanOrEqual(2);
+    });
+  });
+});

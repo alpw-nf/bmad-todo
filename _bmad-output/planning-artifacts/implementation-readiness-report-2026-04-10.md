@@ -23,6 +23,7 @@ inputDocuments:
 ### PRD Files Found
 
 **Whole Documents:**
+
 - prd.md
 - prd-validation-report.md (supplementary — validation report, not primary PRD)
 
@@ -31,6 +32,7 @@ inputDocuments:
 ### Architecture Files Found
 
 **Whole Documents:**
+
 - architecture.md
 
 **Sharded Documents:** None
@@ -38,6 +40,7 @@ inputDocuments:
 ### Epics & Stories Files Found
 
 **Whole Documents:**
+
 - epics.md
 
 **Sharded Documents:** None
@@ -45,6 +48,7 @@ inputDocuments:
 ### UX Design Files Found
 
 **Whole Documents:**
+
 - ux-design-specification.md
 
 **Sharded Documents:** None
@@ -108,26 +112,26 @@ The PRD is well-structured and complete for a low-complexity greenfield project.
 
 ### Coverage Matrix
 
-| FR | PRD Requirement | Story Coverage | Traced to AC | Status |
-|---|---|---|---|---|
-| FR1 | Create todo with text description | Story 1.3 | "user types... task appears immediately" | ✅ Covered |
-| FR2 | View all existing todos | Story 1.3 | "all tasks loaded from server and displayed" | ✅ Covered |
-| FR3 | Mark todo as complete | Story 2.1 | "clicks CompletionToggle... fills with success green" | ✅ Covered |
-| FR4 | Mark completed todo as incomplete | Story 2.1 | "green fill drains, checkmark fades, returns to active" | ✅ Covered |
-| FR5 | Delete a todo | Story 3.1 | "clicks delete button... task exits with removal animation" | ✅ Covered |
-| FR6 | Auto creation timestamp | Story 1.2 + 1.3 | "createdAt auto-generated" + "relative creation timestamp" | ✅ Covered |
-| FR7 | Store description, status, timestamp | Story 1.2 | "todos table (id, description, completed, created_at)" | ✅ Covered |
-| FR8 | Separate active/completed sections | Story 2.2 | "active under ACTIVE header, completed under COMPLETED" | ✅ Covered |
-| FR9 | Visual distinction for completed | Story 2.1 + 2.2 | "strikethrough + secondary color" + section separation | ✅ Covered |
-| FR10 | Prevent empty/whitespace input | Story 1.2 + 1.3 | Server 400 + Client inline error | ✅ Covered |
-| FR11 | Clear validation feedback | Story 1.3 | "input border changes to error color, inline error message" | ✅ Covered |
-| FR12 | Persist across sessions | Story 1.2 + 1.3 | SQLite DB + "close browser, return... exactly as left" | ✅ Covered |
-| FR13 | Load todos on app open | Story 1.3 | "all tasks loaded from the server" via TanStack Query | ✅ Covered |
-| FR14 | Empty state inviting creation | Story 3.2 | "full empty... welcoming message" + "active-empty variant" | ✅ Covered |
-| FR15 | Loading state during fetch | Story 1.1 | "LoadingState component displays with loading indicator" | ✅ Covered |
-| FR16 | Error state on failure | Story 3.3 | "ErrorState replaces task list" + "inline error, auto-dismiss" | ✅ Covered |
-| FR17 | REST API for CRUD | Story 1.2 + 2.1 + 3.1 | POST/GET + PATCH + DELETE endpoints | ✅ Covered |
-| FR18 | HTTP status codes & JSON | Story 1.2 + 2.1 + 3.1 | 201, 200, 204, 400, 404, error JSON format | ✅ Covered |
+| FR   | PRD Requirement                      | Story Coverage        | Traced to AC                                                   | Status     |
+| ---- | ------------------------------------ | --------------------- | -------------------------------------------------------------- | ---------- |
+| FR1  | Create todo with text description    | Story 1.3             | "user types... task appears immediately"                       | ✅ Covered |
+| FR2  | View all existing todos              | Story 1.3             | "all tasks loaded from server and displayed"                   | ✅ Covered |
+| FR3  | Mark todo as complete                | Story 2.1             | "clicks CompletionToggle... fills with success green"          | ✅ Covered |
+| FR4  | Mark completed todo as incomplete    | Story 2.1             | "green fill drains, checkmark fades, returns to active"        | ✅ Covered |
+| FR5  | Delete a todo                        | Story 3.1             | "clicks delete button... task exits with removal animation"    | ✅ Covered |
+| FR6  | Auto creation timestamp              | Story 1.2 + 1.3       | "createdAt auto-generated" + "relative creation timestamp"     | ✅ Covered |
+| FR7  | Store description, status, timestamp | Story 1.2             | "todos table (id, description, completed, created_at)"         | ✅ Covered |
+| FR8  | Separate active/completed sections   | Story 2.2             | "active under ACTIVE header, completed under COMPLETED"        | ✅ Covered |
+| FR9  | Visual distinction for completed     | Story 2.1 + 2.2       | "strikethrough + secondary color" + section separation         | ✅ Covered |
+| FR10 | Prevent empty/whitespace input       | Story 1.2 + 1.3       | Server 400 + Client inline error                               | ✅ Covered |
+| FR11 | Clear validation feedback            | Story 1.3             | "input border changes to error color, inline error message"    | ✅ Covered |
+| FR12 | Persist across sessions              | Story 1.2 + 1.3       | SQLite DB + "close browser, return... exactly as left"         | ✅ Covered |
+| FR13 | Load todos on app open               | Story 1.3             | "all tasks loaded from the server" via TanStack Query          | ✅ Covered |
+| FR14 | Empty state inviting creation        | Story 3.2             | "full empty... welcoming message" + "active-empty variant"     | ✅ Covered |
+| FR15 | Loading state during fetch           | Story 1.1             | "LoadingState component displays with loading indicator"       | ✅ Covered |
+| FR16 | Error state on failure               | Story 3.3             | "ErrorState replaces task list" + "inline error, auto-dismiss" | ✅ Covered |
+| FR17 | REST API for CRUD                    | Story 1.2 + 2.1 + 3.1 | POST/GET + PATCH + DELETE endpoints                            | ✅ Covered |
+| FR18 | HTTP status codes & JSON             | Story 1.2 + 2.1 + 3.1 | 201, 200, 204, 400, 404, error JSON format                     | ✅ Covered |
 
 ### Missing Requirements
 
@@ -221,13 +225,13 @@ All epics pass all 7 compliance checks: user value, independence, sizing, no for
 
 ### Assessment Summary
 
-| Area | Result | Issues |
-|---|---|---|
-| Document Inventory | ✅ PASS | All 4 core documents present, no duplicates |
-| PRD Analysis | ✅ PASS | 18 FRs + 11 NFRs extracted, all clear and testable |
-| Epic Coverage | ✅ PASS | 18/18 FRs covered (100%), full traceability |
-| UX Alignment | ✅ PASS | No misalignments between PRD, UX, Architecture |
-| Epic Quality | ✅ PASS | No critical or major issues, 3 minor concerns |
+| Area               | Result  | Issues                                             |
+| ------------------ | ------- | -------------------------------------------------- |
+| Document Inventory | ✅ PASS | All 4 core documents present, no duplicates        |
+| PRD Analysis       | ✅ PASS | 18 FRs + 11 NFRs extracted, all clear and testable |
+| Epic Coverage      | ✅ PASS | 18/18 FRs covered (100%), full traceability        |
+| UX Alignment       | ✅ PASS | No misalignments between PRD, UX, Architecture     |
+| Epic Quality       | ✅ PASS | No critical or major issues, 3 minor concerns      |
 
 ### Critical Issues Requiring Immediate Action
 

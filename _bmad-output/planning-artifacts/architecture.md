@@ -124,30 +124,36 @@ npm create vite@latest client -- --template react-ts
 **Architectural Decisions Provided by Starter:**
 
 **Language & Runtime:**
+
 - TypeScript (strict mode) across frontend and backend
 - Node.js 18+ (required by Express 5, Vite 8, Tailwind v4)
 
 **Frontend Stack:**
+
 - Vite 8.x — build tooling with Rolldown bundler (Rust-based, 10-30x faster builds)
 - React 19 — UI framework
 - Tailwind CSS v4 — utility-first styling via `@tailwindcss/vite` plugin (aligned with UX spec's utility-first design system)
 
 **Backend Stack:**
+
 - Express 5.x — REST API framework
 - better-sqlite3 — synchronous SQLite driver, zero-config database stored as a single file. Ideal for local-only development with no external database server.
 - tsx — TypeScript execution for development
 
 **Testing Framework:**
+
 - Vitest 4.x — unit and integration tests (native Vite, Jest-compatible API)
 - React Testing Library — component testing
 - Playwright 1.50+ — end-to-end testing against real browsers
 
 **Code Organization:**
+
 - npm workspaces for shared TypeScript configuration
 - Client/server separation with independent dependency management
 - Shared types possible via workspace references
 
 **Development Experience:**
+
 - Vite dev server with HMR (frontend)
 - tsx watch mode (backend)
 - Single `npm run dev` command to start both
@@ -159,11 +165,13 @@ npm create vite@latest client -- --template react-ts
 ### Decision Priority Analysis
 
 **Critical Decisions (Block Implementation):**
+
 - State management: TanStack Query (drives optimistic UI pattern)
 - Data validation: Zod on server, manual on client
 - API error format: `{ error: { code, message } }` with three error codes
 
 **Important Decisions (Shape Architecture):**
+
 - UUID via `crypto.randomUUID()` for todo IDs (enables client-side ID generation for optimistic UI)
 - Vite proxy in dev, Express serves static build in production
 - REST endpoints under `/api/todos` with PATCH for partial updates
@@ -173,12 +181,14 @@ npm create vite@latest client -- --template react-ts
 - dotenv for environment configuration
 
 **Deferred Decisions (Post-MVP):**
+
 - CI/CD pipeline
 - Docker configuration
 - Monitoring and logging
 - Hosting strategy
 
 **Code Quality Tooling:**
+
 - ESLint with flat config (`eslint.config.js`) + `@typescript-eslint/eslint-plugin` + `@typescript-eslint/parser`
 - Prettier (`.prettierrc`) + `eslint-config-prettier` to avoid rule conflicts
 - Root-level `npm run lint` and `npm run format` scripts
@@ -188,6 +198,7 @@ npm create vite@latest client -- --template react-ts
 **Database:** better-sqlite3 (decided in Step 3)
 
 **Schema:**
+
 ```sql
 CREATE TABLE todos (
   id TEXT PRIMARY KEY,
@@ -219,18 +230,19 @@ CREATE TABLE todos (
 
 **Endpoint Design:**
 
-| Operation | Method | Endpoint | Request Body | Response |
-|---|---|---|---|---|
-| List all | GET | `/api/todos` | — | `200: Todo[]` |
-| Create | POST | `/api/todos` | `{ description }` | `201: Todo` |
-| Toggle | PATCH | `/api/todos/:id` | `{ completed }` | `200: Todo` |
-| Delete | DELETE | `/api/todos/:id` | — | `204: No Content` |
+| Operation | Method | Endpoint         | Request Body      | Response          |
+| --------- | ------ | ---------------- | ----------------- | ----------------- |
+| List all  | GET    | `/api/todos`     | —                 | `200: Todo[]`     |
+| Create    | POST   | `/api/todos`     | `{ description }` | `201: Todo`       |
+| Toggle    | PATCH  | `/api/todos/:id` | `{ completed }`   | `200: Todo`       |
+| Delete    | DELETE | `/api/todos/:id` | —                 | `204: No Content` |
 
 - `/api` prefix separates API routes from static file serving
 - PATCH for toggle (single field update, not full resource replacement)
 - Server generates `id` and `created_at`, returns complete todo on create so client can reconcile optimistic state
 
 **Error Response Format:**
+
 ```json
 {
   "error": {
@@ -263,6 +275,7 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 ### Decision Impact Analysis
 
 **Implementation Sequence:**
+
 1. Project scaffolding (Vite + Express + workspaces + dotenv + concurrently)
 2. Database init script + Zod schema definition
 3. Express API endpoints with Zod validation
@@ -272,6 +285,7 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 7. Error handling, loading states, animations
 
 **Cross-Component Dependencies:**
+
 - TanStack Query ↔ API endpoints: mutation hooks must match endpoint contracts exactly
 - Zod schemas ↔ API responses: server validation shapes the error responses the frontend handles
 - UUID generation ↔ optimistic UI: client generates IDs so TanStack Query can insert optimistic cache entries before server confirms
@@ -286,17 +300,20 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 ### Naming Patterns
 
 **Database Naming:**
+
 - Table names: plural `snake_case` (`todos`)
 - Column names: `snake_case` (`created_at`, `completed`)
 - No foreign keys in MVP — if added later, format: `{table}_id`
 
 **API/JSON Naming:**
+
 - All JSON fields: `camelCase` (`createdAt`, `completed`, `description`)
 - Server transforms DB `snake_case` → API `camelCase` at the query layer
 - URL paths: lowercase plural nouns (`/api/todos`)
 - URL parameters: `:id` format
 
 **Code Naming:**
+
 - Components: `PascalCase` files and exports (`TaskRow.tsx` → `export function TaskRow`)
 - Hooks: `camelCase` with `use` prefix (`useTodos.ts` → `export function useTodos`)
 - Utilities: `camelCase` files and exports (`formatDate.ts` → `export function formatDate`)
@@ -307,10 +324,12 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 ### Structure Patterns
 
 **Test Organization:**
+
 - Unit/component tests: co-located with source (`TaskRow.tsx` + `TaskRow.test.tsx` in same directory)
 - E2E tests: top-level `e2e/` directory (tests span the full stack)
 
 **Server Organization (flat):**
+
 - `server/src/routes.ts` — all Express route handlers
 - `server/src/db.ts` — database init + query functions
 - `server/src/schema.ts` — Zod schemas and TypeScript types
@@ -318,6 +337,7 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 - `server/src/index.ts` — server entry point (listen)
 
 **Client Organization (flat components):**
+
 - `client/src/components/` — one file per component (`TaskInput.tsx`, `TaskRow.tsx`, etc.)
 - `client/src/hooks/` — custom hooks (`useTodos.ts`)
 - `client/src/types/` — shared TypeScript types if needed
@@ -326,11 +346,13 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 ### Format Patterns
 
 **API Response Formats:**
+
 - Success: direct response body (no wrapper). `GET /api/todos` → `Todo[]`. `POST /api/todos` → `Todo`.
 - Error: `{ error: { code: string, message: string } }` with appropriate HTTP status code
 - Delete: `204 No Content` with empty body
 
 **Data Formats:**
+
 - Dates: ISO 8601 strings throughout (`2026-04-10T14:30:00.000Z`). Client formats for display.
 - Booleans in JSON: `true`/`false` (transformed from SQLite 0/1 at the server layer)
 - Null fields: omit from response rather than sending `null`
@@ -339,6 +361,7 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 ### Communication Patterns
 
 **State Management (TanStack Query):**
+
 - All server state accessed through `useTodos` hook — no direct fetch calls in components
 - Cache key: `['todos']` for the todo list query
 - Mutations follow standardized pattern:
@@ -348,6 +371,7 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 - All three mutations (create, toggle, delete) use this identical structure
 
 **Component Communication:**
+
 - Props down, callbacks up — standard React unidirectional data flow
 - No prop drilling beyond one level — if needed, the hook provides the data directly
 - No context providers beyond TanStack Query's `QueryClientProvider`
@@ -355,6 +379,7 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 ### Process Patterns
 
 **Error Handling — Server:**
+
 - Route handlers wrapped in try/catch
 - Zod validation errors → `400 VALIDATION_ERROR`
 - Unknown IDs → `404 NOT_FOUND`
@@ -362,17 +387,20 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 - Server-side logging: `console.error` for errors (no logging library in MVP)
 
 **Error Handling — Client:**
+
 - React error boundary at app root (last-resort catch-all)
 - TanStack Query `onError` handles per-mutation rollback
 - Error states from `useTodos` hook drive ErrorState component
 - All errors inline — no toasts, no modals, no global notification system
 
 **Loading States:**
+
 - TanStack Query's `isLoading`/`isPending` drive all loading UI
 - No manual loading booleans
 - Initial load: LoadingState component. Mutations: no loading indicator (optimistic UI).
 
 **Import Ordering:**
+
 1. React/framework imports
 2. Third-party libraries
 3. Local components
@@ -385,6 +413,7 @@ Blank line between each group.
 ### Enforcement Guidelines
 
 **All AI Agents MUST:**
+
 - Follow naming conventions exactly — no `snake_case` in TypeScript, no `camelCase` in SQL
 - Use the standardized TanStack Query mutation pattern for all server state changes
 - Keep server flat (no services/repositories layer) until a second resource is added
@@ -393,6 +422,7 @@ Blank line between each group.
 - Transform DB column names to camelCase at the server query layer, not at the API boundary
 
 **Anti-Patterns to Avoid:**
+
 - Creating a `utils/` or `helpers/` grab-bag — if a function exists, it belongs in a specific module
 - Adding `try/catch` in components — TanStack Query handles error states
 - Manual `fetch` calls outside of `useTodos` — all server communication goes through the hook
@@ -403,15 +433,15 @@ Blank line between each group.
 
 ### Requirements to Structure Mapping
 
-| FR Category | Primary Location | Notes |
-|---|---|---|
-| Task Management (FR1-5) | `client/src/hooks/useTodos.ts` + `server/src/routes.ts` | CRUD operations span both layers |
-| Task Data (FR6-7) | `server/src/db.ts` + `server/src/schema.ts` | Schema, timestamps, storage |
-| Task Organization (FR8-9) | `client/src/App.tsx` | Filtering active/completed is a render concern |
-| Input Validation (FR10-11) | `client/src/components/TaskInput.tsx` + `server/src/schema.ts` | Client manual + server Zod |
-| Data Persistence (FR12-13) | `server/src/db.ts` | SQLite via better-sqlite3 |
-| UI States (FR14-16) | `client/src/components/EmptyState.tsx`, `LoadingState.tsx`, `ErrorState.tsx` | One component per state |
-| API (FR17-18) | `server/src/routes.ts` + `server/src/app.ts` | Express routes + middleware |
+| FR Category                | Primary Location                                                             | Notes                                          |
+| -------------------------- | ---------------------------------------------------------------------------- | ---------------------------------------------- |
+| Task Management (FR1-5)    | `client/src/hooks/useTodos.ts` + `server/src/routes.ts`                      | CRUD operations span both layers               |
+| Task Data (FR6-7)          | `server/src/db.ts` + `server/src/schema.ts`                                  | Schema, timestamps, storage                    |
+| Task Organization (FR8-9)  | `client/src/App.tsx`                                                         | Filtering active/completed is a render concern |
+| Input Validation (FR10-11) | `client/src/components/TaskInput.tsx` + `server/src/schema.ts`               | Client manual + server Zod                     |
+| Data Persistence (FR12-13) | `server/src/db.ts`                                                           | SQLite via better-sqlite3                      |
+| UI States (FR14-16)        | `client/src/components/EmptyState.tsx`, `LoadingState.tsx`, `ErrorState.tsx` | One component per state                        |
+| API (FR17-18)              | `server/src/routes.ts` + `server/src/app.ts`                                 | Express routes + middleware                    |
 
 ### Complete Project Directory Structure
 
@@ -478,6 +508,7 @@ bmad-todo/
 ### Architectural Boundaries
 
 **API Boundary:**
+
 - Single boundary: `client ←→ server` via REST at `/api/todos`
 - Client never touches the database directly
 - Server never renders UI
@@ -485,12 +516,14 @@ bmad-todo/
 - Vite proxy bridges the port gap in development; same-origin in production
 
 **Component Boundary (Client):**
+
 - `useTodos` hook is the only gateway to server state — components never call `fetch`
 - `App.tsx` owns the layout composition — components receive data via props or use the hook directly
 - Components are self-contained: each handles its own rendering, accessibility, and animations
 - No component imports another component's internals
 
 **Data Boundary (Server):**
+
 - `db.ts` is the only module that touches SQLite — routes never run raw SQL
 - `schema.ts` defines the data shape — `db.ts` returns validated, camelCase objects
 - `routes.ts` orchestrates: validate input (Zod) → call db function → return response
@@ -516,19 +549,23 @@ On error:
 ### Development Workflow
 
 **`npm run dev` (root):**
+
 - `concurrently` starts both:
   - `cd client && npm run dev` → Vite on port 5173 with HMR
   - `cd server && npm run dev` → tsx watch on port 3001
 - Vite proxies `/api` → `http://localhost:3001`
 
 **`npm run build` (root):**
+
 - `cd client && npm run build` → static files to `client/dist/`
 - `cd server && npm run build` → compiled JS to `server/dist/`
 
 **`npm start` (production):**
+
 - Express serves `client/dist/` as static files + API routes on single port
 
 **`npm test` (root):**
+
 - `cd client && npm test` → Vitest (components + hooks)
 - `cd server && npm test` → Vitest (routes + db)
 - `npx playwright test` → E2E tests against running dev servers
@@ -550,27 +587,27 @@ Every architectural decision maps to specific files in the project tree. Boundar
 
 **All 18 Functional Requirements mapped:**
 
-| FR | Architectural Support |
-|---|---|
-| FR1-5 (CRUD) | `TaskInput`/`TaskRow`/`CompletionToggle` → `useTodos` hook → REST endpoints → `db.ts` |
-| FR6-7 (Data model) | `schema.ts` Zod schema, `db.ts` generates timestamps |
-| FR8-9 (Organization) | `App.tsx` filters active/completed, `TaskRow` variants |
-| FR10-11 (Validation) | `TaskInput` client check + `schema.ts` Zod server validation |
-| FR12-13 (Persistence) | SQLite via better-sqlite3, TanStack Query auto-fetch on mount |
-| FR14-16 (UI states) | `EmptyState`, `LoadingState`, `ErrorState` components |
-| FR17-18 (API) | Express routes at `/api/todos` with standard HTTP codes + JSON |
+| FR                    | Architectural Support                                                                 |
+| --------------------- | ------------------------------------------------------------------------------------- |
+| FR1-5 (CRUD)          | `TaskInput`/`TaskRow`/`CompletionToggle` → `useTodos` hook → REST endpoints → `db.ts` |
+| FR6-7 (Data model)    | `schema.ts` Zod schema, `db.ts` generates timestamps                                  |
+| FR8-9 (Organization)  | `App.tsx` filters active/completed, `TaskRow` variants                                |
+| FR10-11 (Validation)  | `TaskInput` client check + `schema.ts` Zod server validation                          |
+| FR12-13 (Persistence) | SQLite via better-sqlite3, TanStack Query auto-fetch on mount                         |
+| FR14-16 (UI states)   | `EmptyState`, `LoadingState`, `ErrorState` components                                 |
+| FR17-18 (API)         | Express routes at `/api/todos` with standard HTTP codes + JSON                        |
 
 **All Non-Functional Requirements addressed:**
 
-| NFR | Architectural Support |
-|---|---|
-| < 16ms UI response | TanStack Query synchronous cache mutation (optimistic) |
-| < 500ms server ops | Synchronous SQLite, no network hops |
-| < 1s page load | Vite optimized build |
-| Optimistic rollback | Standardized `onMutate`/`onError`/`onSettled` pattern |
-| Server-side validation | Zod in `schema.ts` |
-| WCAG 2.1 AA | Semantic HTML + ARIA defined in UX spec component specs |
-| `prefers-reduced-motion` | CSS implementation, component specs reference it |
+| NFR                      | Architectural Support                                   |
+| ------------------------ | ------------------------------------------------------- |
+| < 16ms UI response       | TanStack Query synchronous cache mutation (optimistic)  |
+| < 500ms server ops       | Synchronous SQLite, no network hops                     |
+| < 1s page load           | Vite optimized build                                    |
+| Optimistic rollback      | Standardized `onMutate`/`onError`/`onSettled` pattern   |
+| Server-side validation   | Zod in `schema.ts`                                      |
+| WCAG 2.1 AA              | Semantic HTML + ARIA defined in UX spec component specs |
+| `prefers-reduced-motion` | CSS implementation, component specs reference it        |
 
 ### Implementation Readiness ✅
 
@@ -588,6 +625,7 @@ Every architectural decision maps to specific files in the project tree. Boundar
 The `Todo` type exists in two places: `server/src/schema.ts` (Zod schema, source of truth) and `client/src/types/todo.ts` (TypeScript interface). These must stay in sync manually. For one type with four fields, this is acceptable. **`schema.ts` is the authority; `todo.ts` must match it.** If more entities are added, consider a shared workspace types package.
 
 **Deferred (Post-MVP):**
+
 - CI/CD pipeline
 - Docker configuration
 - Monitoring and logging
@@ -596,30 +634,35 @@ The `Todo` type exists in two places: `server/src/schema.ts` (Zod schema, source
 ### Architecture Completeness Checklist
 
 **✅ Requirements Analysis**
+
 - [x] Project context thoroughly analyzed
 - [x] Scale and complexity assessed (low)
 - [x] Technical constraints identified (greenfield, no auth, modern browsers)
 - [x] Cross-cutting concerns mapped (optimistic UI, animation, a11y, responsive, API contract)
 
 **✅ Architectural Decisions**
+
 - [x] Critical decisions documented (TanStack Query, Zod, error format)
 - [x] Technology stack fully specified with versions
 - [x] Integration patterns defined (Vite proxy, same-origin production)
 - [x] Performance considerations addressed (optimistic UI pattern)
 
 **✅ Implementation Patterns**
+
 - [x] Naming conventions established (camelCase TS, snake_case SQL, PascalCase components)
 - [x] Structure patterns defined (flat components, flat server, co-located tests)
 - [x] Communication patterns specified (TanStack Query mutation pattern, props down/callbacks up)
 - [x] Process patterns documented (error handling, loading states, import ordering)
 
 **✅ Project Structure**
+
 - [x] Complete directory structure defined with every file
 - [x] Component boundaries established (db.ts, useTodos, schema.ts)
 - [x] Integration points mapped (API boundary, Vite proxy, static serving)
 - [x] Requirements to structure mapping complete (all 18 FRs)
 
 **✅ Code Quality Tooling**
+
 - [x] ESLint with flat config (`eslint.config.js`) for linting
 - [x] Prettier (`.prettierrc`) for formatting
 - [x] `eslint-config-prettier` to avoid rule conflicts
@@ -631,6 +674,7 @@ The `Todo` type exists in two places: `server/src/schema.ts` (Zod schema, source
 **Confidence Level:** High — low-complexity project with well-understood patterns, zero ambiguous decisions, and automated style enforcement.
 
 **Key Strengths:**
+
 - Every FR maps to specific files with no gaps
 - Optimistic UI pattern fully specified (the hardest architectural concern)
 - Boundaries are sharp — agents can work on client and server independently
@@ -638,6 +682,7 @@ The `Todo` type exists in two places: `server/src/schema.ts` (Zod schema, source
 - No speculative structure — every file has a clear purpose
 
 **Areas for Future Enhancement:**
+
 - Shared types workspace package if more entities are added
 - CI/CD pipeline when ready to deploy
 - Docker setup for portable development environments
