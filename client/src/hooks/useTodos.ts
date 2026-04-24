@@ -26,6 +26,22 @@ async function postTodo(description: string): Promise<Todo> {
   return response.json();
 }
 
+async function patchTodo(id: string, completed: boolean): Promise<Todo> {
+  const response = await fetch(`/api/todos/${encodeURIComponent(id)}`, {
+    method: 'PATCH',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ completed }),
+  });
+  if (!response.ok) {
+    const message = await response
+      .json()
+      .then((body: ApiError) => body?.error?.message)
+      .catch(() => undefined);
+    throw new Error(message ?? 'Failed to update todo');
+  }
+  return response.json();
+}
+
 export function useTodos() {
   const queryClient = useQueryClient();
 
@@ -63,6 +79,27 @@ export function useTodos() {
     },
   });
 
+  const toggleMutation = useMutation({
+    mutationFn: ({ id, completed }: { id: string; completed: boolean }) => patchTodo(id, completed),
+    onMutate: async ({ id, completed }) => {
+      await queryClient.cancelQueries({ queryKey: ['todos'] });
+      const previousTodos = queryClient.getQueryData<Todo[]>(['todos']) ?? [];
+      queryClient.setQueryData<Todo[]>(
+        ['todos'],
+        previousTodos.map((t) => (t.id === id ? { ...t, completed } : t)),
+      );
+      return { previousTodos };
+    },
+    onError: (_err, _vars, context) => {
+      if (context?.previousTodos) {
+        queryClient.setQueryData(['todos'], context.previousTodos);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] });
+    },
+  });
+
   return {
     todos,
     isLoading,
@@ -70,5 +107,7 @@ export function useTodos() {
     error,
     addTodo: (description: string) => addMutation.mutate(description),
     isAddingTodo: addMutation.isPending,
+    toggleTodo: (vars: { id: string; completed: boolean }) => toggleMutation.mutate(vars),
+    isTogglingTodo: toggleMutation.isPending,
   };
 }

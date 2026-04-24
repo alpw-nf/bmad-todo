@@ -1,5 +1,12 @@
 # Deferred Work
 
+## Deferred from: code review of 2-1-toggle-task-completion (2026-04-24)
+
+- Concurrent-mutation rollback race: if a second `toggleTodo` fires before the first settles and the earlier PATCH then fails, the snapshot restored by `onError` contains the intermediate optimistic state, not the true pre-mutation state (`client/src/hooks/useTodos.ts:82-101`) — extension of the snapshot-rollback limitation deferred in the 1.3 review; revisit alongside the `deleteMutation` in 3.1 when the targeted-rollback refactor makes sense
+- `PATCH /api/todos/:id` has no try/catch wrapper; a DB-level exception (disk full, WAL lock, corruption) returns non-envelope 500 HTML instead of `{ error: { code: 'INTERNAL_ERROR', ... } }` (`server/src/routes.ts:32-53`) — server-hardening follow-up (same category as the 1.1 `DATABASE_PATH` startup-validation defer)
+- PATCH tests don't exercise invalid-UUID `id` format (`%20`, `../etc`, empty, SQL-suspicious chars) (`server/src/app.test.ts`) — coupled to the UUID format validation on `req.params.id` already deferred from 1.1
+- `resetTodos` parallel deletes via `Promise.all` can fail silently under WAL lock contention; no `.ok()` check on per-delete responses (`e2e/create-task.spec.ts:10-17`, `e2e/toggle-completion.spec.ts:10-17`) — same category as the pre-existing Windows WAL/SHM flake deferred from 1.2
+
 ## Deferred from: code review of 1-1-project-foundation-and-app-shell (2026-04-22)
 
 - `req.params.id` not validated as UUID format in PATCH/DELETE route handlers (`server/src/routes.ts`) — CRUD routes were implemented ahead of schedule; validate when those stories are formally developed

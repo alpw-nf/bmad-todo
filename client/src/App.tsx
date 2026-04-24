@@ -4,7 +4,7 @@ import { TaskInput } from './components/TaskInput';
 import { TaskRow } from './components/TaskRow';
 
 function App() {
-  const { todos, isLoading, isError, addTodo, isAddingTodo } = useTodos();
+  const { todos, isLoading, isError, addTodo, isAddingTodo, toggleTodo } = useTodos();
 
   return (
     <main className="mx-auto w-full max-w-[640px] px-4 py-12 md:px-6">
@@ -21,19 +21,23 @@ function App() {
           Couldn't load your tasks — please try again.
         </p>
       ) : (
-        <section aria-labelledby="active-heading">
+        <section aria-labelledby="tasks-heading">
           <h2
-            id="active-heading"
+            id="tasks-heading"
             className="mb-4 text-sm font-semibold uppercase tracking-wide text-(--color-text-secondary)"
           >
-            Active
+            Tasks
           </h2>
           {todos.length === 0 ? (
             <p className="py-8 text-center text-base text-(--color-text-secondary)">No tasks yet</p>
           ) : (
             <ul className="space-y-2">
               {todos.map((todo) => (
-                <TaskRow key={todo.id} todo={todo} />
+                <TaskRow
+                  key={todo.id}
+                  todo={todo}
+                  onToggle={(id, nextCompleted) => toggleTodo({ id, completed: nextCompleted })}
+                />
               ))}
             </ul>
           )}

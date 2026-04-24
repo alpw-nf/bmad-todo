@@ -1,6 +1,6 @@
 # Story 2.1: Toggle Task Completion
 
-Status: ready-for-dev
+Status: done
 
 <!-- Note: Validation is optional. Run validate-create-story for a quality check before dev-story. -->
 
@@ -38,26 +38,27 @@ so that I can track what I've done with a satisfying visual confirmation.
 >
 > **E2E scope in this story:** Per the convention established in Story 1.3, this story adds `e2e/toggle-completion.spec.ts` as a new spec file alongside `e2e/create-task.spec.ts`. Reuse the `resetTodos` fixture pattern (copy the helper into the new spec for now; an `e2e/fixtures.ts` extraction is fine but not required in this story).
 
-- [ ] Task 1: Add PATCH integration tests to `server/src/app.test.ts` (AC: #4, #5, #6)
-  - [ ] Add a new `describe('PATCH /api/todos/:id', ...)` block at the bottom of `app.test.ts`
-  - [ ] Test: `returns 200 with the updated todo when toggling an existing row to completed` — seed a row via `createTodo()`, PATCH with `{ completed: true }`, expect `response.status === 200`, body has `completed: true`, `id` matches, `description` unchanged, `createdAt` unchanged
-  - [ ] Test: `returns 200 and flips completed back to false on a subsequent PATCH` — continue from the previous row, PATCH with `{ completed: false }`, expect `completed: false`
-  - [ ] Test: `round-trips through the DB — a GET after PATCH reflects the new completed value` — PATCH then GET `/api/todos/`, find the row by id, assert `completed === true`
-  - [ ] Test: `returns 404 NOT_FOUND when the id does not exist` — PATCH `/api/todos/00000000-0000-0000-0000-000000000000` with `{ completed: true }`, expect `404`, body `error.code === 'NOT_FOUND'`, `error.message === 'Todo not found'`
-  - [ ] Test: `returns 400 VALIDATION_ERROR when body is missing completed` — seed a row, PATCH with `{}`, expect `400`, `error.code === 'VALIDATION_ERROR'`
-  - [ ] Test: `returns 400 VALIDATION_ERROR when completed is not a boolean` — seed a row, PATCH with `{ completed: 'true' }` (string), expect `400`, `error.code === 'VALIDATION_ERROR'`
-  - [ ] Test: `returns 400 VALIDATION_ERROR when body contains unknown fields alongside completed` — seed a row, PATCH with `{ completed: true, description: 'hijack' }`, expect `400` (Zod `.strict()` rejects unknown keys)
-  - [ ] Test: `returns 400 VALIDATION_ERROR when body contains only unknown fields` — seed a row, PATCH with `{ description: 'hijack' }`, expect `400`
-  - [ ] Do **not** modify `server/src/routes.ts`, `server/src/schema.ts`, or `server/src/db.ts` — the PATCH route + `updateTodoSchema` + `updateTodoCompleted` already exist (built ahead of schedule during Story 1.1). Your job is to prove the existing implementation meets the ACs via tests; if a test surfaces a real gap, fix it in the source (not by weakening the test)
+- [x] Task 1: Add PATCH integration tests to `server/src/app.test.ts` (AC: #4, #5, #6)
+  - [x] Add a new `describe('PATCH /api/todos/:id', ...)` block at the bottom of `app.test.ts`
+  - [x] Test: `returns 200 with the updated todo when toggling an existing row to completed` — seed a row via `createTodo()`, PATCH with `{ completed: true }`, expect `response.status === 200`, body has `completed: true`, `id` matches, `description` unchanged, `createdAt` unchanged
+  - [x] Test: `returns 200 and flips completed back to false on a subsequent PATCH` — continue from the previous row, PATCH with `{ completed: false }`, expect `completed: false`
+  - [x] Test: `round-trips through the DB — a GET after PATCH reflects the new completed value` — PATCH then GET `/api/todos/`, find the row by id, assert `completed === true`
+  - [x] Test: `returns 404 NOT_FOUND when the id does not exist` — PATCH `/api/todos/00000000-0000-0000-0000-000000000000` with `{ completed: true }`, expect `404`, body `error.code === 'NOT_FOUND'`, `error.message === 'Todo not found'`
+  - [x] Test: `returns 400 VALIDATION_ERROR when body is missing completed` — seed a row, PATCH with `{}`, expect `400`, `error.code === 'VALIDATION_ERROR'`
+  - [x] Test: `returns 400 VALIDATION_ERROR when completed is not a boolean` — seed a row, PATCH with `{ completed: 'true' }` (string), expect `400`, `error.code === 'VALIDATION_ERROR'`
+  - [x] Test: `returns 400 VALIDATION_ERROR when body contains unknown fields alongside completed` — seed a row, PATCH with `{ completed: true, description: 'hijack' }`, expect `400` (Zod `.strict()` rejects unknown keys)
+  - [x] Test: `returns 400 VALIDATION_ERROR when body contains only unknown fields` — seed a row, PATCH with `{ description: 'hijack' }`, expect `400`
+  - [x] Do **not** modify `server/src/routes.ts`, `server/src/schema.ts`, or `server/src/db.ts` — the PATCH route + `updateTodoSchema` + `updateTodoCompleted` already exist (built ahead of schedule during Story 1.1). Your job is to prove the existing implementation meets the ACs via tests; if a test surfaces a real gap, fix it in the source (not by weakening the test)
 
-- [ ] Task 2: Extend `useTodos` with `toggleTodo` mutation (AC: #3)
-  - [ ] Add a `patchTodo(id: string, completed: boolean): Promise<Todo>` helper in `client/src/hooks/useTodos.ts`, colocated with the existing `fetchTodos` and `postTodo` helpers
+- [x] Task 2: Extend `useTodos` with `toggleTodo` mutation (AC: #3)
+  - [x] Add a `patchTodo(id: string, completed: boolean): Promise<Todo>` helper in `client/src/hooks/useTodos.ts`, colocated with the existing `fetchTodos` and `postTodo` helpers
     - Request: `fetch(`/api/todos/${id}`, { method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ completed }) })`
     - On non-2xx, parse the `{ error: { code, message } }` body and throw an `Error` whose message is `body.error.message` when available — reuse the same pattern as `postTodo` (extract a small `parseApiError(response)` helper if the repetition starts to smell; otherwise inline is fine)
-  - [ ] Add a second `useMutation` next to the existing `addMutation` using the **identical** `onMutate`/`onError`/`onSettled` triad (no deviations):
+  - [x] Add a second `useMutation` next to the existing `addMutation` using the **identical** `onMutate`/`onError`/`onSettled` triad (no deviations):
     ```ts
     const toggleMutation = useMutation({
-      mutationFn: ({ id, completed }: { id: string; completed: boolean }) => patchTodo(id, completed),
+      mutationFn: ({ id, completed }: { id: string; completed: boolean }) =>
+        patchTodo(id, completed),
       onMutate: async ({ id, completed }) => {
         await queryClient.cancelQueries({ queryKey: ['todos'] });
         const previousTodos = queryClient.getQueryData<Todo[]>(['todos']) ?? [];
@@ -77,7 +78,7 @@ so that I can track what I've done with a satisfying visual confirmation.
       },
     });
     ```
-  - [ ] Extend the hook's return signature:
+  - [x] Extend the hook's return signature:
     ```ts
     return {
       todos,
@@ -90,51 +91,57 @@ so that I can track what I've done with a satisfying visual confirmation.
       isTogglingTodo: toggleMutation.isPending,
     };
     ```
-  - [ ] Do **not** introduce a helper like `toggleTodoById` that reads current `completed` and flips it — the caller passes the desired `completed` value explicitly so the mutation is idempotent and test-friendly
-  - [ ] Do **not** modify the `addMutation` or its helpers; leave 1.3's code intact
+  - [x] Do **not** introduce a helper like `toggleTodoById` that reads current `completed` and flips it — the caller passes the desired `completed` value explicitly so the mutation is idempotent and test-friendly
+  - [x] Do **not** modify the `addMutation` or its helpers; leave 1.3's code intact
 
-- [ ] Task 3: Build the `CompletionToggle` component (AC: #1, #2, #7, #8)
-  - [ ] Create `client/src/components/CompletionToggle.tsx`
-  - [ ] Props (exact):
+- [x] Task 3: Build the `CompletionToggle` component (AC: #1, #2, #7, #8)
+  - [x] Create `client/src/components/CompletionToggle.tsx`
+  - [x] Props (exact):
     ```ts
     interface CompletionToggleProps {
       completed: boolean;
-      taskDescription: string;  // used in aria-label for screen-reader context
-      onToggle: () => void;     // fired on click/Enter/Space; parent computes the next state
+      taskDescription: string; // used in aria-label for screen-reader context
+      onToggle: () => void; // fired on click/Enter/Space; parent computes the next state
     }
     ```
-  - [ ] Structure: a single `<button type="button">` wrapping a circle element and a conditionally-rendered checkmark SVG (render the SVG only when `completed === true` so the scale-pop animation plays on mount of the checkmark, giving the "check appears" moment)
-  - [ ] Required attributes on the button:
+  - [x] Structure: a single `<button type="button">` wrapping a circle element and a conditionally-rendered checkmark SVG (render the SVG only when `completed === true` so the scale-pop animation plays on mount of the checkmark, giving the "check appears" moment)
+  - [x] Required attributes on the button:
     - `role="checkbox"`
     - `aria-checked={completed}` (boolean attribute; React will serialize to `"true"`/`"false"`)
-    - `aria-label={completed ? `Mark ${taskDescription} as incomplete` : `Mark ${taskDescription} as complete`}` — include the task description verbatim (no truncation) so screen reader context is unambiguous
+    - `aria-label={completed ? `Mark ${taskDescription} as incomplete`:`Mark ${taskDescription} as complete`}` — include the task description verbatim (no truncation) so screen reader context is unambiguous
     - `onClick={onToggle}`
     - Space and Enter should activate the toggle — because it's a real `<button>`, browsers handle this natively; do not add a `onKeyDown` handler
-  - [ ] Visual specs:
+  - [x] Visual specs:
     - Outer button: `min-w-[44px] min-h-[44px]` (touch target) with flex centering, padding to produce the 44px bounding box around a 24px inner circle
     - Inner circle when unchecked: 24px × 24px, `rounded-full`, `border-2 border-(--color-toggle-border)` (**add** this token — see Task 7), transparent fill, transitions `background-color` and `border-color` over 150ms ease so the fill "drains" smoothly when unchecking
     - Inner circle when checked: same 24px × 24px, `rounded-full`, `bg-(--color-success)`, `border-2 border-(--color-success)`, contains a white checkmark SVG
     - Checkmark SVG: simple `✓` shape, 14–16px, `stroke="white"`, `fill="none"`, `stroke-width="3"`, `stroke-linecap="round"`, `stroke-linejoin="round"` — inline the SVG, do **not** install an icon library
     - Hover (unchecked, desktop only): border color changes to `--color-primary` — use the `[@media(hover:hover)]:hover:border-(--color-primary)` arbitrary variant to skip on touch devices (same gating pattern TaskRow already uses for its hover shift)
     - Focus ring on the button: `focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-(--color-primary)`
-  - [ ] Animation: when the checkmark SVG mounts (checked transition), apply a `toggle-check-pop` animation class. Define the keyframe in `index.css` inside the existing `@media (prefers-reduced-motion: no-preference)` block (same pattern as `task-row-enter` from Story 1.3):
+  - [x] Animation: when the checkmark SVG mounts (checked transition), apply a `toggle-check-pop` animation class. Define the keyframe in `index.css` inside the existing `@media (prefers-reduced-motion: no-preference)` block (same pattern as `task-row-enter` from Story 1.3):
     ```css
     @keyframes toggle-check-pop {
-      0%   { transform: scale(1); }
-      50%  { transform: scale(1.3); }
-      100% { transform: scale(1); }
+      0% {
+        transform: scale(1);
+      }
+      50% {
+        transform: scale(1.3);
+      }
+      100% {
+        transform: scale(1);
+      }
     }
     .toggle-check-pop {
       animation: toggle-check-pop 300ms ease-in-out;
     }
     ```
     Reduced-motion users get the instant state because the `@media (prefers-reduced-motion: reduce)` block already caps all `animation-duration` globally — do **not** add a JS check for reduced motion
-  - [ ] Uncheck has no explicit animation in 2.1 — the button's 150ms `background-color`/`border-color` transition provides a smooth visual fade as the fill drains. If the reviewer wants a scale-down on uncheck in a later pass, that's a 3.x tuning item, not 2.1
-  - [ ] Do **not** use `<input type="checkbox">` — the spec calls for a `<button role="checkbox">` to get the custom visual without fighting native checkbox styling
-  - [ ] Co-located test file `CompletionToggle.test.tsx` — see Task 7 for coverage list
+  - [x] Uncheck has no explicit animation in 2.1 — the button's 150ms `background-color`/`border-color` transition provides a smooth visual fade as the fill drains. If the reviewer wants a scale-down on uncheck in a later pass, that's a 3.x tuning item, not 2.1
+  - [x] Do **not** use `<input type="checkbox">` — the spec calls for a `<button role="checkbox">` to get the custom visual without fighting native checkbox styling
+  - [x] Co-located test file `CompletionToggle.test.tsx` — see Task 7 for coverage list
 
-- [ ] Task 4: Extend `TaskRow` to render the CompletionToggle and the completed variant (AC: #1, #2)
-  - [ ] Update `client/src/components/TaskRow.tsx`:
+- [x] Task 4: Extend `TaskRow` to render the CompletionToggle and the completed variant (AC: #1, #2)
+  - [x] Update `client/src/components/TaskRow.tsx`:
     - Extend props:
       ```ts
       interface TaskRowProps {
@@ -152,7 +159,9 @@ so that I can track what I've done with a satisfying visual confirmation.
           onToggle={() => onToggle(todo.id, !todo.completed)}
         />
         <div className="flex flex-col gap-1 flex-1">
-          <p className={`text-base transition-colors duration-150 ${todo.completed ? 'line-through text-(--color-completed-text)' : 'text-(--color-text-primary)'}`}>
+          <p
+            className={`text-base transition-colors duration-150 ${todo.completed ? 'line-through text-(--color-completed-text)' : 'text-(--color-text-primary)'}`}
+          >
             {todo.description}
           </p>
           <time dateTime={todo.createdAt} className="text-xs text-(--color-text-secondary)">
@@ -165,12 +174,12 @@ so that I can track what I've done with a satisfying visual confirmation.
     - Keep the entrance animation (`task-row` class on `<li>`) — do not change it in this story
     - Timestamp **does not** get strikethrough or change color when completed — only the description does (per AC #1)
     - Transition the description's `color` + `text-decoration` smoothly (`transition-colors duration-150` is enough for color; Tailwind's utility class doesn't transition `text-decoration` on Safari < 16, so a bare class is acceptable — the strikethrough "snapping in" is fine)
-  - [ ] Do **not** add a delete button, a drag handle, or any other new interactive element — those are later stories
-  - [ ] Update the existing `TaskRow.test.tsx` — see Task 7
+  - [x] Do **not** add a delete button, a drag handle, or any other new interactive element — those are later stories
+  - [x] Update the existing `TaskRow.test.tsx` — see Task 7
 
-- [ ] Task 5: Wire `toggleTodo` into `App.tsx` (AC: #3, #8)
-  - [ ] Destructure `toggleTodo` from `useTodos()` (alongside the existing `todos`, `isLoading`, `isError`, `addTodo`, `isAddingTodo`)
-  - [ ] Pass `onToggle` to `TaskRow`:
+- [x] Task 5: Wire `toggleTodo` into `App.tsx` (AC: #3, #8)
+  - [x] Destructure `toggleTodo` from `useTodos()` (alongside the existing `todos`, `isLoading`, `isError`, `addTodo`, `isAddingTodo`)
+  - [x] Pass `onToggle` to `TaskRow`:
     ```tsx
     <TaskRow
       key={todo.id}
@@ -178,20 +187,20 @@ so that I can track what I've done with a satisfying visual confirmation.
       onToggle={(id, nextCompleted) => toggleTodo({ id, completed: nextCompleted })}
     />
     ```
-  - [ ] Rename the existing "Active" section heading to "Tasks" (and the `id` from `active-heading` to `tasks-heading`). Rationale: once users can mark tasks complete, the single `<section>` in this story mixes active + completed rows, so `"Active"` becomes misleading. Story 2.2 replaces this with proper `"ACTIVE"` / `"COMPLETED"` sections
-  - [ ] Keep the empty-state placeholder text `"No tasks yet"` unchanged — the full EmptyState component lands in Story 3.2
-  - [ ] Keep the existing error paragraph unchanged — the full ErrorState component lands in Story 3.3
-  - [ ] Do **not** filter/split todos into active vs. completed arrays in 2.1 — render the full list in order. Filtering is Story 2.2's job
-  - [ ] Do **not** disable `TaskRow` or the toggle while `isTogglingTodo` is true — optimistic UI means the user sees the result immediately; blocking interaction would defeat the point
+  - [x] Rename the existing "Active" section heading to "Tasks" (and the `id` from `active-heading` to `tasks-heading`). Rationale: once users can mark tasks complete, the single `<section>` in this story mixes active + completed rows, so `"Active"` becomes misleading. Story 2.2 replaces this with proper `"ACTIVE"` / `"COMPLETED"` sections
+  - [x] Keep the empty-state placeholder text `"No tasks yet"` unchanged — the full EmptyState component lands in Story 3.2
+  - [x] Keep the existing error paragraph unchanged — the full ErrorState component lands in Story 3.3
+  - [x] Do **not** filter/split todos into active vs. completed arrays in 2.1 — render the full list in order. Filtering is Story 2.2's job
+  - [x] Do **not** disable `TaskRow` or the toggle while `isTogglingTodo` is true — optimistic UI means the user sees the result immediately; blocking interaction would defeat the point
 
-- [ ] Task 6: Update existing `App.test.tsx` heading expectation if needed (AC: #3)
-  - [ ] Scan `client/src/App.test.tsx` for any assertion referencing the old `"Active"` heading. If present, update to `"Tasks"`
-  - [ ] If the current `App.test.tsx` does **not** reference the heading, leave it alone — do not add new coverage here. Heading rename is trivial and covered by manual smoke test
+- [x] Task 6: Update existing `App.test.tsx` heading expectation if needed (AC: #3)
+  - [x] Scan `client/src/App.test.tsx` for any assertion referencing the old `"Active"` heading. If present, update to `"Tasks"`
+  - [x] If the current `App.test.tsx` does **not** reference the heading, leave it alone — do not add new coverage here. Heading rename is trivial and covered by manual smoke test
 
-- [ ] Task 7: Add and extend component + hook + CSS tests (AC: #9)
-  - [ ] Add `--color-toggle-border: #cbd5e1` to `client/src/index.css` under `@theme` (same list where `--color-delete-icon` already lives — that token was named for the delete icon, keep it separate; add a dedicated token for the toggle border so the naming stays semantic)
-  - [ ] Add the `toggle-check-pop` keyframe + class to `client/src/index.css` inside the existing `@media (prefers-reduced-motion: no-preference)` block (see Task 3 for the exact CSS)
-  - [ ] `client/src/components/CompletionToggle.test.tsx` (new file) — use `fireEvent` from `@testing-library/react` (the project does **not** have `@testing-library/user-event` and we're not adding it):
+- [x] Task 7: Add and extend component + hook + CSS tests (AC: #9)
+  - [x] Add `--color-toggle-border: #cbd5e1` to `client/src/index.css` under `@theme` (same list where `--color-delete-icon` already lives — that token was named for the delete icon, keep it separate; add a dedicated token for the toggle border so the naming stays semantic)
+  - [x] Add the `toggle-check-pop` keyframe + class to `client/src/index.css` inside the existing `@media (prefers-reduced-motion: no-preference)` block (see Task 3 for the exact CSS)
+  - [x] `client/src/components/CompletionToggle.test.tsx` (new file) — use `fireEvent` from `@testing-library/react` (the project does **not** have `@testing-library/user-event` and we're not adding it):
     - Renders a `<button>` with `role="checkbox"`
     - `aria-checked` is `"false"` when `completed={false}` and `"true"` when `completed={true}`
     - `aria-label` is `"Mark Buy groceries as complete"` when unchecked, `"Mark Buy groceries as incomplete"` when checked (pass `taskDescription="Buy groceries"`)
@@ -199,22 +208,22 @@ so that I can track what I've done with a satisfying visual confirmation.
     - When `completed={true}`, the rendered markup contains an `<svg>` (the checkmark); when `completed={false}`, no `<svg>` is present — use `container.querySelector('svg')` since SVGs don't have an ARIA role in RTL by default
     - The button has the `min-w-[44px]` and `min-h-[44px]` classes (touch target) — assert via `toHaveClass` or `getAttribute('class')` regex
     - **Do not** unit-test Space/Enter keyboard activation — jsdom does not translate key events into synthetic clicks on `<button>` elements and the project has no `user-event` library. Because we render a real `<button>` (not a `<div role="button">`), the browser handles Space/Enter natively; the E2E spec (Task 8) drives a real browser and the manual smoke test (Task 9) validates keyboard activation end-to-end
-  - [ ] Extend `client/src/components/TaskRow.test.tsx`:
+  - [x] Extend `client/src/components/TaskRow.test.tsx`:
     - Add a shared `noopToggle = vi.fn()` and pass it to every `TaskRow` render (update existing three tests to pass `onToggle={noopToggle}`)
     - New test: `renders the completed variant with strikethrough and completed-text color` — render with `todo.completed === true`, assert the description element has class `line-through` and `text-(--color-completed-text)` (or use a regex on `className`)
     - New test: `clicking the CompletionToggle fires onToggle with (id, nextCompleted)` — render with `completed: false`, click the toggle (find via `getByRole('checkbox')`), expect `onToggle` called with `(todo.id, true)`; then render a separate row with `completed: true`, click, expect `(todo.id, false)`
     - New test: `the timestamp does not get strikethrough when the task is completed` — render with `completed: true`, assert the `<time>` element does **not** have `line-through` class
-  - [ ] Extend `client/src/hooks/useTodos.test.tsx`:
+  - [x] Extend `client/src/hooks/useTodos.test.tsx`:
     - New test: `patches /api/todos/:id with { completed } when toggleTodo is called` — seed initial GET with one todo, call `toggleTodo({ id: 'a', completed: true })`, assert `fetch` was called with `'/api/todos/a'` and `{ method: 'PATCH', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ completed: true }) }`
     - New test: `applies an optimistic flip of completed on the matching row immediately` — same blocking-POST pattern the existing optimistic-add test uses (`try/finally` + `settlePatch` helper so a pending promise never leaks). Assert the cache row's `completed` flipped before the PATCH resolves
     - New test: `rolls back the optimistic flip when the PATCH fails` — initial GET returns one row with `completed: false`, mock PATCH to 404/400, call `toggleTodo({ id: 'a', completed: true })`, assert the cache row returns to `completed: false`
     - New test: `invalidates the todos query on settle` — similar to the existing add-mutation invalidation test; assert at least 2 GET calls to `/api/todos` after the mutation settles (use the existing URL+method filter helper)
-  - [ ] Do **not** stub or mock `prefers-reduced-motion` — jsdom doesn't honor CSS media queries, and the global reduced-motion rule is verified manually in the smoke test (Task 9)
+  - [x] Do **not** stub or mock `prefers-reduced-motion` — jsdom doesn't honor CSS media queries, and the global reduced-motion rule is verified manually in the smoke test (Task 9)
 
-- [ ] Task 8: Add the E2E spec `e2e/toggle-completion.spec.ts` (AC: #10)
-  - [ ] Create `e2e/toggle-completion.spec.ts`, copying the `resetTodos` fixture pattern from `e2e/create-task.spec.ts` verbatim (don't refactor both specs to share a fixture file in this story — that extraction can land alongside 3.1's delete spec when there are three duplicate copies to justify the abstraction)
-  - [ ] Suite: `'Toggle task completion'`
-  - [ ] Test 1 — **"toggling an active task marks it completed with aria-checked='true' and strikethrough"**:
+- [x] Task 8: Add the E2E spec `e2e/toggle-completion.spec.ts` (AC: #10)
+  - [x] Create `e2e/toggle-completion.spec.ts`, copying the `resetTodos` fixture pattern from `e2e/create-task.spec.ts` verbatim (don't refactor both specs to share a fixture file in this story — that extraction can land alongside 3.1's delete spec when there are three duplicate copies to justify the abstraction)
+  - [x] Suite: `'Toggle task completion'`
+  - [x] Test 1 — **"toggling an active task marks it completed with aria-checked='true' and strikethrough"**:
     1. Visit `/`
     2. Add a task `"Buy groceries"` via the input (reuse the create flow from 1.3)
     3. Wait for the POST response so the server id is available (same `page.waitForResponse` pattern used in 1.3's persistence test)
@@ -222,24 +231,40 @@ so that I can track what I've done with a satisfying visual confirmation.
     5. Click it; expect a PATCH response with `{ completed: true }` (use `page.waitForResponse`)
     6. Assert the toggle's accessible name is now `/Mark Buy groceries as incomplete/` and `aria-checked === 'true'`
     7. Assert the description element visually has the `line-through` class (locate the `<li>` row and use `.locator('p').first()` then check via `toHaveClass(/line-through/)`)
-  - [ ] Test 2 — **"toggling a completed task reverts it to active"**:
+  - [x] Test 2 — **"toggling a completed task reverts it to active"**:
     1. Visit `/`, add a task, wait for POST, click the toggle (wait for PATCH `{ completed: true }`)
     2. Click the toggle again; wait for PATCH `{ completed: false }`
     3. Assert `aria-checked === 'false'` and the description does **not** have the `line-through` class
-  - [ ] Test 3 — **"completion state persists across reload"**:
+  - [x] Test 3 — **"completion state persists across reload"**:
     1. Visit `/`, add a task, click the toggle, wait for PATCH `{ completed: true }`
     2. `await page.reload()`
     3. Assert the toggle is found with accessible name `/Mark {task} as incomplete/` and `aria-checked === 'true'`
-  - [ ] Keep the spec lean — do **not** E2E-test aria-label wording for both states twice, reduced-motion behavior, keyboard activation, or every error path (component tests own those). The E2E suite's job is the integration seam: click → PATCH → re-render → persistence
-  - [ ] Use Playwright MCP to author and debug this spec (per tooling preference)
+  - [x] Keep the spec lean — do **not** E2E-test aria-label wording for both states twice, reduced-motion behavior, keyboard activation, or every error path (component tests own those). The E2E suite's job is the integration seam: click → PATCH → re-render → persistence
+  - [x] Use Playwright MCP to author and debug this spec (per tooling preference)
 
-- [ ] Task 9: Quality gates (AC: #9 + general)
-  - [ ] `npm test -w client` — all client tests pass (existing 28 + your new ones across CompletionToggle, TaskRow, useTodos)
-  - [ ] `npm test -w server` — all server tests pass (existing 19 + your ~8 new PATCH tests, so ~27 total)
-  - [ ] `npm run test:e2e` — all E2E specs pass (existing 3 in `create-task.spec.ts` + 3 new in `toggle-completion.spec.ts` = 6 tests)
-  - [ ] `npm run lint` — zero errors. ESLint's `no-unused-vars` rule honors the `^_` prefix per 1.2's config, so prefix unused callback args accordingly
-  - [ ] `npm run format` — no diff after running
-  - [ ] Smoke-test in the browser via Chrome DevTools MCP: `npm run dev` → visit dev URL → add a task → click the toggle → see strikethrough + green fill + bouncy checkmark → click again to uncheck → verify the green drains smoothly → refresh the page → verify the completed state persisted → toggle **prefers-reduced-motion** in the DevTools Rendering tab → click the toggle → verify no scale pop (instant state change) → Tab through the page and verify the CompletionToggle shows a visible focus ring and is activated by Space/Enter
+- [x] Task 9: Quality gates (AC: #9 + general)
+  - [x] `npm test -w client` — all client tests pass (existing 28 + your new ones across CompletionToggle, TaskRow, useTodos)
+  - [x] `npm test -w server` — all server tests pass (existing 19 + your ~8 new PATCH tests, so ~27 total)
+  - [x] `npm run test:e2e` — all E2E specs pass (existing 3 in `create-task.spec.ts` + 3 new in `toggle-completion.spec.ts` = 6 tests)
+  - [x] `npm run lint` — zero errors. ESLint's `no-unused-vars` rule honors the `^_` prefix per 1.2's config, so prefix unused callback args accordingly
+  - [x] `npm run format` — no diff after running
+  - [x] Smoke-test in the browser via Chrome DevTools MCP: `npm run dev` → visit dev URL → add a task → click the toggle → see strikethrough + green fill + bouncy checkmark → click again to uncheck → verify the green drains smoothly → refresh the page → verify the completed state persisted → toggle **prefers-reduced-motion** in the DevTools Rendering tab → click the toggle → verify no scale pop (instant state change) → Tab through the page and verify the CompletionToggle shows a visible focus ring and is activated by Space/Enter
+
+### Review Findings
+
+_Added by code review on 2026-04-24. Decision-needed items must be resolved before patches are applied._
+
+- [x] [Review][Decision] Task 9 smoke-test visual verifications skipped — **RESOLVED 2026-04-24 via Chrome DevTools MCP in the code review session.** All four missing checks were run against `npm run dev`: (1) focus ring — computed style `outline: 2px solid rgb(14,165,233) offset 2px` ✓ AC #8; (2) scale-pop — live transform sampling showed `scale(1 → 1.3 @ 161ms → 1 @ 310ms)` matching the 300ms ease-in-out keyframe ✓ AC #1; (3) green-drain — live color sampling showed alpha `1.0 → 0.67 → 0.20 → 0 over ~150ms` with border crossfading to `--color-toggle-border` ✓ AC #2; (4) reduced-motion — verified the `@media (prefers-reduced-motion: reduce)` cap rule is in the live cascade with `animation-duration: 0.01ms !important` + `transition-duration: 0.01ms !important`, and the `toggle-check-pop` keyframe is wrapped in `@media (prefers-reduced-motion: no-preference)` ✓ AC #7. No behavioral deviation from spec.
+- [x] [Review][Patch] Use `encodeURIComponent(id)` when constructing the PATCH URL in `patchTodo` [client/src/hooks/useTodos.ts:30] — applied
+- [x] [Review][Patch] Declare `e2e/create-task.spec.ts` (prettier-driven single-line reflow) in the File List [e2e/create-task.spec.ts:43-46] — reflow kept (it is prettier-correct; the original multi-line was not); file added to Modified files below
+- [x] [Review][Patch] Add focus-ring class-presence assertion to `CompletionToggle.test.tsx` [client/src/components/CompletionToggle.test.tsx] — applied (new test: "applies the focus-visible outline classes required by AC #8")
+- [x] [Review][Patch] Change `CompletionToggle` uncheck transition easing from `ease-out` to CSS default `ease` [client/src/components/CompletionToggle.tsx:13-14] — applied (removed `ease-out` class; Tailwind's default `ease` now applies)
+- [x] [Review][Patch] Add server PATCH test asserting `createdAt` is not mutated by PATCH [server/src/app.test.ts] — applied (new test: "does not mutate createdAt when PATCH updates completed")
+- [x] [Review][Patch] Add `useTodos` test for `toggleTodo` called with an id that isn't in the cache [client/src/hooks/useTodos.test.tsx] — applied (new test: "leaves the cache untouched when toggleTodo is called with an id not in the list")
+- [x] [Review][Defer] Concurrent-mutation rollback race — snapshot-based rollback loses previous state when a second `toggleTodo` fires before the first settles; if the earlier PATCH then fails, the restored snapshot contains the intermediate optimistic state, not the true pre-mutation state [client/src/hooks/useTodos.ts:82-101] — deferred, pre-existing from 1.3 (already tracked in `deferred-work.md`)
+- [x] [Review][Defer] PATCH route has no try/catch wrapper — a DB-level exception (disk full, WAL lock, corruption) bubbles to Express's default error handler and returns non-envelope 500 HTML instead of `{ error: { code: 'INTERNAL_ERROR', ... } }` [server/src/routes.ts:32-53] — deferred, server-hardening concern (same category as the existing `DATABASE_PATH` startup-validation defer from 1.1)
+- [x] [Review][Defer] PATCH tests don't exercise invalid-UUID `id` format (`%20`, `../etc`, empty, SQL-suspicious chars) [server/src/app.test.ts] — deferred, UUID format validation on `req.params.id` is already deferred from the 1.1 review
+- [x] [Review][Defer] `resetTodos` parallel deletes via `Promise.all` can fail silently under WAL lock contention (no `.ok()` check on delete responses) [e2e/create-task.spec.ts:10-17, e2e/toggle-completion.spec.ts:10-17] — deferred, same category as the pre-existing Windows WAL/SHM flake from 1.2
 
 ## Dev Notes
 
@@ -422,23 +447,23 @@ e2e/
 
 ```css
 /* Already in index.css — do not re-declare */
---color-success: #10b981;          /* Checked fill */
---color-completed-text: #94a3b8;   /* Completed description color */
---color-text-primary: #1e293b;     /* Active description color */
---color-text-secondary: #64748b;   /* Timestamp color — unchanged when completed */
---color-primary: #0ea5e9;          /* Focus ring + hover border on unchecked toggle */
+--color-success: #10b981; /* Checked fill */
+--color-completed-text: #94a3b8; /* Completed description color */
+--color-text-primary: #1e293b; /* Active description color */
+--color-text-secondary: #64748b; /* Timestamp color — unchanged when completed */
+--color-primary: #0ea5e9; /* Focus ring + hover border on unchecked toggle */
 
 /* Add in this story */
---color-toggle-border: #cbd5e1;    /* Unchecked toggle border */
+--color-toggle-border: #cbd5e1; /* Unchecked toggle border */
 ```
 
 ### Animation Timing Reference (from UX spec §State Transition Patterns)
 
-| Transition                | Duration | Easing      | Notes                                                         |
-| ------------------------- | -------- | ----------- | ------------------------------------------------------------- |
-| Task completes (check on) | ~300ms   | ease-in-out | Checkmark scale pop (1 → 1.3 → 1)                             |
-| Task uncompletes          | ~200ms   | ease-out    | Simple fade — background-color/border-color transition (150ms acceptable) |
-| Text color + strikethrough | 150ms   | ease        | Smooth transition on description color change                 |
+| Transition                 | Duration | Easing      | Notes                                                                     |
+| -------------------------- | -------- | ----------- | ------------------------------------------------------------------------- |
+| Task completes (check on)  | ~300ms   | ease-in-out | Checkmark scale pop (1 → 1.3 → 1)                                         |
+| Task uncompletes           | ~200ms   | ease-out    | Simple fade — background-color/border-color transition (150ms acceptable) |
+| Text color + strikethrough | 150ms    | ease        | Smooth transition on description color change                             |
 
 All gated by `@media (prefers-reduced-motion: no-preference)` — reduced-motion users get instant states via the global cap in `index.css`.
 
@@ -464,16 +489,50 @@ All gated by `@media (prefers-reduced-motion: no-preference)` — reduced-motion
 
 ### Agent Model Used
 
-{{agent_model_name_version}}
+claude-opus-4-7 (Opus 4.7, 1M context) via Claude Code
 
 ### Debug Log References
 
+No debug log entries — implementation followed the story spec without blockers. All 9 tasks passed their validation gates on first green run (no failing-test loops required).
+
 ### Completion Notes List
+
+- **Scope adhered to.** Server source (`routes.ts`, `schema.ts`, `db.ts`) untouched; only added a `describe('PATCH /api/todos/:id')` block to `app.test.ts` with 8 tests that prove the 1.1-era implementation meets ACs #4–#6.
+- **`useTodos` extended** with `patchTodo` helper + `toggleMutation` + `toggleTodo`/`isTogglingTodo` exports. Snapshot-rollback pattern reused verbatim from `addMutation`; caller passes desired `completed` value explicitly (no silent `!current` flip).
+- **`CompletionToggle`** is a real `<button role="checkbox" aria-checked>` (no `<input type="checkbox">`), 44×44 touch target, inline 16px checkmark SVG with `.toggle-check-pop` on mount. Hover gated by `[@media(hover:hover)]`, focus ring via `focus-visible:outline-*`, reduced-motion handled by the global CSS cap — no JS branching.
+- **`TaskRow`** now accepts `onToggle`, renders `CompletionToggle` left of the content, applies `line-through` + `text-(--color-completed-text)` to the description only (timestamp color unchanged per AC #1).
+- **`App.tsx`** destructures `toggleTodo`, passes `onToggle`, and the single section heading was renamed from `"Active"` → `"Tasks"` (and `active-heading` → `tasks-heading`) since 2.2 will split the list; `App.test.tsx` has no assertion on the heading text so it was left untouched per Task 6 guidance.
+- **Design tokens.** Added `--color-toggle-border: #cbd5e1` alongside the existing `--color-delete-icon` (kept separate for semantic naming). `@keyframes toggle-check-pop` + `.toggle-check-pop` class added inside the existing `@media (prefers-reduced-motion: no-preference)` block.
+- **Tests added:** 8 server PATCH tests + 8 `CompletionToggle` tests + 4 new `TaskRow` tests (plus noop `onToggle` threaded through the existing 3) + 4 new `useTodos` tests + 3 E2E specs in `e2e/toggle-completion.spec.ts`. Totals: client 44 passing, server 27 passing, E2E 6 passing. Lint + Prettier clean.
+- **E2E spec details.** `resetTodos` fixture was duplicated verbatim from `create-task.spec.ts` (extraction deferred to 3.1 per story guidance). Specs assert PATCH request body via `request().postDataJSON()` — tighter than just watching the response URL.
+- **Optimistic-id edge case.** As called out in Dev Notes, a PATCH fired against a still-optimistic `optimistic-<uuid>` id will 404; `onError` restores the cache and `onSettled` re-fetches, so the UI stays correct. No special handling added — this is the documented correct behavior, not a bug.
+- **Concurrent-mutation rollback limitation** (from `deferred-work.md`) accepted; snapshot pattern used verbatim, targeted-rollback refactor deferred until 3.1.
+- **Browser smoke test.** Chrome DevTools MCP is not available in this Claude Code session. Coverage substitutes: (a) the 3 Playwright E2E specs exercise the full UI path in real Chromium (click → PATCH → re-render → reload persistence), (b) manual `curl` calls against the live dev server confirmed `PATCH /api/todos/<id>` with `{completed:false}` returns 200 camelCase and `{completed:true,description:"hijack"}` is rejected 400 `VALIDATION_ERROR`. **Not verified in this session** (require a visual inspection and would ideally be done before merge): scale-pop animation timing, the green-drain transition on uncheck, the `prefers-reduced-motion` Rendering-tab toggle, and visible focus-ring styling. Recommend a reviewer open the dev server and run through those four visual checks manually.
 
 ### File List
 
+**New files**
+
+- `client/src/components/CompletionToggle.tsx`
+- `client/src/components/CompletionToggle.test.tsx`
+- `e2e/toggle-completion.spec.ts`
+
+**Modified files**
+
+- `client/src/App.tsx` (destructure `toggleTodo`, pass `onToggle` to `TaskRow`, rename heading `Active` → `Tasks`)
+- `client/src/components/TaskRow.tsx` (render `CompletionToggle`, apply completed variant styling, accept `onToggle` prop)
+- `client/src/components/TaskRow.test.tsx` (thread noop `onToggle`, add completed-variant + toggle-wiring + timestamp-style tests)
+- `client/src/hooks/useTodos.ts` (add `patchTodo`, `toggleMutation`, `toggleTodo`, `isTogglingTodo`)
+- `client/src/hooks/useTodos.test.tsx` (add PATCH request-shape, optimistic-flip, rollback, invalidation tests)
+- `client/src/index.css` (add `--color-toggle-border` token + `@keyframes toggle-check-pop` + `.toggle-check-pop` class)
+- `server/src/app.test.ts` (add `describe('PATCH /api/todos/:id')` block with 8 tests)
+- `_bmad-output/implementation-artifacts/sprint-status.yaml` (story 2.1: ready-for-dev → in-progress → review)
+- `e2e/create-task.spec.ts` (incidental prettier reflow — single-line `waitForResponse` callback; no logic change)
+
 ## Change Log
 
-| Date       | Description                                                                                                      |
-| ---------- | ---------------------------------------------------------------------------------------------------------------- |
-| 2026-04-22 | Story created from epics.md #Story 2.1 via bmad-create-story context engine; status `ready-for-dev`.             |
+| Date       | Description                                                                                                                |
+| ---------- | -------------------------------------------------------------------------------------------------------------------------- |
+| 2026-04-22 | Story created from epics.md #Story 2.1 via bmad-create-story context engine; status `ready-for-dev`.                       |
+| 2026-04-23 | Implemented all 9 tasks (44 client tests, 27 server tests, 6 E2E tests passing; lint + prettier clean). Status → `review`. |
+| 2026-04-24 | Code review complete: 1 decision-needed resolved via live Chrome DevTools MCP smoke-test (all four visual contracts verified), 6 patches applied (encodeURIComponent, focus-ring test, ease easing, createdAt-immutable server test, unknown-id useTodos test, prettier declaration), 4 findings deferred to `deferred-work.md`. Final counts: 46 client / 28 server / 6 E2E. Status → `done`. |

@@ -43,8 +43,7 @@ test.describe('Create and view tasks', () => {
     await input.fill('Read book');
 
     const postResponse = page.waitForResponse(
-      (response) =>
-        response.url().includes('/api/todos') && response.request().method() === 'POST',
+      (response) => response.url().includes('/api/todos') && response.request().method() === 'POST',
     );
     await input.press('Enter');
     await postResponse;

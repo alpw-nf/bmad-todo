@@ -134,3 +134,103 @@ describe('POST /api/todos', () => {
     expect(response.body).toHaveProperty('error');
   });
 });
+
+describe('PATCH /api/todos/:id', () => {
+  it('returns 200 with the updated todo when toggling an existing row to completed', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const response = await request(app).patch('/api/todos/id-1').send({ completed: true });
+
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({
+      id: 'id-1',
+      description: 'Buy groceries',
+      completed: true,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    });
+  });
+
+  it('returns 200 and flips completed back to false on a subsequent PATCH', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    await request(app).patch('/api/todos/id-1').send({ completed: true });
+    const response = await request(app).patch('/api/todos/id-1').send({ completed: false });
+
+    expect(response.status).toBe(200);
+    expect(response.body.completed).toBe(false);
+    expect(response.body.id).toBe('id-1');
+    expect(response.body.description).toBe('Buy groceries');
+  });
+
+  it('round-trips through the DB — a GET after PATCH reflects the new completed value', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    await request(app).patch('/api/todos/id-1').send({ completed: true });
+    const listed = await request(app).get('/api/todos');
+
+    expect(listed.status).toBe(200);
+    const found = listed.body.find((t: { id: string }) => t.id === 'id-1');
+    expect(found).toBeDefined();
+    expect(found.completed).toBe(true);
+  });
+
+  it('returns 404 NOT_FOUND when the id does not exist', async () => {
+    const response = await request(app)
+      .patch('/api/todos/00000000-0000-0000-0000-000000000000')
+      .send({ completed: true });
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+    expect(response.body.error.message).toBe('Todo not found');
+  });
+
+  it('returns 400 VALIDATION_ERROR when body is missing completed', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const response = await request(app).patch('/api/todos/id-1').send({});
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('returns 400 VALIDATION_ERROR when completed is not a boolean', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const response = await request(app).patch('/api/todos/id-1').send({ completed: 'true' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('returns 400 VALIDATION_ERROR when body contains unknown fields alongside completed', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const response = await request(app)
+      .patch('/api/todos/id-1')
+      .send({ completed: true, description: 'hijack' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('returns 400 VALIDATION_ERROR when body contains only unknown fields', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const response = await request(app).patch('/api/todos/id-1').send({ description: 'hijack' });
+
+    expect(response.status).toBe(400);
+    expect(response.body.error.code).toBe('VALIDATION_ERROR');
+  });
+
+  it('does not mutate createdAt when PATCH updates completed', async () => {
+    const originalCreatedAt = '2026-04-22T09:00:00.000Z';
+    createTodo('id-1', 'Buy groceries', originalCreatedAt);
+
+    const patched = await request(app).patch('/api/todos/id-1').send({ completed: true });
+    expect(patched.body.createdAt).toBe(originalCreatedAt);
+
+    const listed = await request(app).get('/api/todos');
+    const found = listed.body.find((t: { id: string }) => t.id === 'id-1');
+    expect(found.createdAt).toBe(originalCreatedAt);
+  });
+});

@@ -196,4 +196,180 @@ describe('useTodos', () => {
       expect(getCalls.length).toBeGreaterThanOrEqual(2);
     });
   });
+
+  it('patches /api/todos/:id with { completed } when toggleTodo is called', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const toggled: Todo = { ...seeded, completed: true };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([seeded])) // initial GET
+      .mockResolvedValueOnce(jsonResponse(toggled)) // PATCH
+      .mockResolvedValueOnce(jsonResponse([toggled])); // re-fetch
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.toggleTodo({ id: 'a', completed: true });
+    });
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/todos/a', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed: true }),
+      });
+    });
+  });
+
+  it('applies an optimistic flip of completed on the matching row immediately', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const toggled: Todo = { ...seeded, completed: true };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce(jsonResponse([seeded])); // initial GET
+
+    let resolvePatch: (value: Response) => void = () => {};
+    let patchSettled = false;
+    const settlePatch = (value: Response) => {
+      if (patchSettled) return;
+      patchSettled = true;
+      resolvePatch(value);
+    };
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolvePatch = resolve;
+        }),
+    );
+
+    const { wrapper, queryClient } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+
+    try {
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => {
+        result.current.toggleTodo({ id: 'a', completed: true });
+      });
+
+      await waitFor(() => {
+        const cache = queryClient.getQueryData<Todo[]>(['todos']);
+        const row = cache?.find((t) => t.id === 'a');
+        expect(row?.completed).toBe(true);
+      });
+
+      fetchMock.mockResolvedValueOnce(jsonResponse([toggled])); // invalidation re-fetch
+      settlePatch(jsonResponse(toggled));
+    } finally {
+      settlePatch(jsonResponse(toggled));
+    }
+  });
+
+  it('rolls back the optimistic flip when the PATCH fails', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([seeded])) // initial GET
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: 'NOT_FOUND', message: 'Todo not found' } }, { status: 404 }),
+      ) // PATCH rejects
+      .mockResolvedValueOnce(jsonResponse([seeded])); // invalidation re-fetch
+
+    const { wrapper, queryClient } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.toggleTodo({ id: 'a', completed: true });
+    });
+
+    await waitFor(() => {
+      const cache = queryClient.getQueryData<Todo[]>(['todos']);
+      expect(cache).toEqual([seeded]);
+    });
+  });
+
+  it('leaves the cache untouched when toggleTodo is called with an id not in the list', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([seeded])) // initial GET
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: 'NOT_FOUND', message: 'Todo not found' } }, { status: 404 }),
+      ) // PATCH 404
+      .mockResolvedValueOnce(jsonResponse([seeded])); // invalidation re-fetch
+
+    const { wrapper, queryClient } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.toggleTodo({ id: 'ghost', completed: true });
+    });
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/todos/ghost', {
+        method: 'PATCH',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ completed: true }),
+      });
+    });
+
+    await waitFor(() => {
+      const cache = queryClient.getQueryData<Todo[]>(['todos']);
+      expect(cache).toEqual([seeded]);
+    });
+  });
+
+  it('invalidates the todos query on toggle settle (fires a re-fetch)', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const toggled: Todo = { ...seeded, completed: true };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([seeded])) // initial GET
+      .mockResolvedValueOnce(jsonResponse(toggled)) // PATCH
+      .mockResolvedValueOnce(jsonResponse([toggled])); // re-fetch
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.toggleTodo({ id: 'a', completed: true });
+    });
+
+    await waitFor(() => {
+      const getCalls = fetchMock.mock.calls.filter((c) => {
+        const init = c[1] as RequestInit | undefined;
+        return c[0] === '/api/todos' && (init?.method ?? 'GET') === 'GET';
+      });
+      expect(getCalls.length).toBeGreaterThanOrEqual(2);
+    });
+  });
 });
