@@ -234,3 +234,60 @@ describe('PATCH /api/todos/:id', () => {
     expect(found.createdAt).toBe(originalCreatedAt);
   });
 });
+
+describe('DELETE /api/todos/:id', () => {
+  it('returns 204 with an empty body on a successful delete', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const response = await request(app).delete('/api/todos/id-1');
+
+    expect(response.status).toBe(204);
+    expect(response.body).toEqual({});
+    expect(response.text).toBe('');
+
+    const listed = await request(app).get('/api/todos');
+    expect(listed.body).toEqual([]);
+  });
+
+  it('returns 404 NOT_FOUND when the id does not exist', async () => {
+    const response = await request(app).delete('/api/todos/00000000-0000-0000-0000-000000000000');
+
+    expect(response.status).toBe(404);
+    expect(response.body.error.code).toBe('NOT_FOUND');
+    expect(response.body.error.message).toBe('Todo not found');
+  });
+
+  it('is idempotent — a second DELETE on the same id returns 404', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const first = await request(app).delete('/api/todos/id-1');
+    expect(first.status).toBe(204);
+
+    const second = await request(app).delete('/api/todos/id-1');
+    expect(second.status).toBe(404);
+    expect(second.body.error.code).toBe('NOT_FOUND');
+    expect(second.body.error.message).toBe('Todo not found');
+  });
+
+  it('leaves other rows untouched when one is deleted', async () => {
+    createTodo('id-keep', 'Keep me', '2026-04-22T09:00:00.000Z');
+    createTodo('id-delete', 'Delete me', '2026-04-22T10:00:00.000Z');
+
+    const response = await request(app).delete('/api/todos/id-delete');
+    expect(response.status).toBe(204);
+
+    const listed = await request(app).get('/api/todos');
+    expect(listed.body).toHaveLength(1);
+    expect(listed.body[0].id).toBe('id-keep');
+  });
+
+  it('does not return a body envelope on a successful delete', async () => {
+    createTodo('id-1', 'Buy groceries', '2026-04-22T09:00:00.000Z');
+
+    const response = await request(app).delete('/api/todos/id-1');
+
+    expect(response.status).toBe(204);
+    expect(response.body).not.toHaveProperty('error');
+    expect(response.text).toBe('');
+  });
+});

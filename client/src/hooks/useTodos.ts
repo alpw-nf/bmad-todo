@@ -42,6 +42,19 @@ async function patchTodo(id: string, completed: boolean): Promise<Todo> {
   return response.json();
 }
 
+async function deleteTodoRequest(id: string): Promise<void> {
+  const response = await fetch(`/api/todos/${encodeURIComponent(id)}`, {
+    method: 'DELETE',
+  });
+  if (!response.ok) {
+    const message = await response
+      .json()
+      .then((body: ApiError) => body?.error?.message)
+      .catch(() => undefined);
+    throw new Error(message ?? 'Failed to delete todo');
+  }
+}
+
 export function useTodos() {
   const queryClient = useQueryClient();
 
@@ -100,6 +113,27 @@ export function useTodos() {
     },
   });
 
+  const deleteMutation = useMutation({
+    mutationFn: (id: string) => deleteTodoRequest(id),
+    onMutate: async (id: string) => {
+      await queryClient.cancelQueries({ queryKey: ['todos'] });
+      const previousTodos = queryClient.getQueryData<Todo[]>(['todos']) ?? [];
+      queryClient.setQueryData<Todo[]>(
+        ['todos'],
+        previousTodos.filter((t) => t.id !== id),
+      );
+      return { previousTodos };
+    },
+    onError: (_err, _id, context) => {
+      if (context?.previousTodos) {
+        queryClient.setQueryData(['todos'], context.previousTodos);
+      }
+    },
+    onSettled: () => {
+      queryClient.invalidateQueries({ queryKey: ['todos'] });
+    },
+  });
+
   return {
     todos,
     isLoading,
@@ -109,5 +143,7 @@ export function useTodos() {
     isAddingTodo: addMutation.isPending,
     toggleTodo: (vars: { id: string; completed: boolean }) => toggleMutation.mutate(vars),
     isTogglingTodo: toggleMutation.isPending,
+    deleteTodo: (id: string) => deleteMutation.mutate(id),
+    isDeletingTodo: deleteMutation.isPending,
   };
 }

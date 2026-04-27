@@ -1,20 +1,6 @@
-import { test, expect, type APIRequestContext } from '@playwright/test';
+import { test, expect } from '@playwright/test';
 
-interface ApiTodo {
-  id: string;
-  description: string;
-  completed: boolean;
-  createdAt: string;
-}
-
-async function resetTodos(request: APIRequestContext) {
-  const listed = await request.get('/api/todos');
-  if (!listed.ok()) {
-    throw new Error(`resetTodos: GET /api/todos failed with status ${listed.status()}`);
-  }
-  const todos = (await listed.json()) as ApiTodo[];
-  await Promise.all(todos.map((todo) => request.delete(`/api/todos/${todo.id}`)));
-}
+import { resetTodos } from './fixtures';
 
 test.describe('Active and Completed sections', () => {
   test.beforeEach(async ({ request }) => {

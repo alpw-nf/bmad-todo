@@ -1,5 +1,15 @@
 # Deferred Work
 
+## Deferred from: code review of 3-1-delete-tasks (2026-04-27)
+
+- Optimistic-row delete duplicates the list when DELETE on an `optimistic-…` id 404s, rollback restores the placeholder, and the original POST then settles with the real id — both rows coexist briefly until next invalidation (`client/src/hooks/useTodos.ts:116-135`) — sibling-mutation rollback race already tracked from 1.3; fold into the targeted-rollback refactor
+- Two rapid deletes — the second `onMutate` reads cache after the first optimistic removal, so its `previousTodos` snapshot is missing the first row; a reverse-order failure pattern leaves the cache desynced (`client/src/hooks/useTodos.ts:118-126`) — same concurrent-mutation rollback race already deferred from 1.3 / 2.1 / 2.2
+- Focus target row may itself be exiting — rapid-click delete on row A then row B leaves focus on B's vanishing button, which drops to `<body>` ~200ms later (`client/src/App.tsx:18-23`) — rapid-multi-delete edge case not in 3.1 scope; revisit with the rollback refactor
+- Delete failures trigger silent rollback — no toast, inline message, or `aria-live` announcement when DELETE returns 5xx / network drops / 404 on a real id (`client/src/hooks/useTodos.ts:49-55,127-131`) — Story 3.3 (ErrorState / inline action errors) owns this; symmetric defer with the 1.3 `addTodo` error-feedback gap
+- Delete button has no `aria-disabled` / `disabled` state during the optimistic mutation — `if (isExiting) return` covers the click path, but AT still announces the button as actionable during the 200ms exit window (`client/src/components/TaskRow.tsx:23-26,47-53`) — paired with the toggle-disabled-while-pending defer from 2.2; address together when server-action concurrency is hardened
+- E2E focus-jump test depends on `created_at DESC` ordering at millisecond resolution — same-millisecond POSTs are non-deterministic on fast CI (`e2e/delete-task.spec.ts:97-114`) — tighten via inter-POST delay or secondary `id` sort key on the server when ordering hardening lands
+- Defensive event/selector hardening — `event.target === event.currentTarget` guard on `handleAnimationEnd` (descendant elements with `task-row-exit` keyframe would spoof `onDelete`); `CSS.escape` on the `[data-delete-id="..."]` selector (non-UUID id formats would silently fall through) (`client/src/components/TaskRow.tsx:28-32` + `client/src/App.tsx:31-33`) — both dormant today; fold into a future hardening pass
+
 ## Deferred from: code review of 2-2-active-and-completed-sections (2026-04-27)
 
 - `aria-live="polite"` on the per-section `<ul>`s uses the default `aria-relevant="additions text"` — when a row toggles between sections, screen readers announce its arrival in the target `<ul>` but not its departure from the source `<ul>` (`client/src/App.tsx:33,46`) — future a11y refinement; revisit when 3.x revisits the broader screen-reader announcement strategy

@@ -1,14 +1,46 @@
+import { useEffect, useRef } from 'react';
+
 import { useTodos } from './hooks/useTodos';
 import { LoadingState } from './components/LoadingState';
 import { TaskInput } from './components/TaskInput';
 import { TaskRow } from './components/TaskRow';
 import { SectionHeader } from './components/SectionHeader';
+import type { Todo } from './types/todo';
 
 function App() {
-  const { todos, isLoading, isError, addTodo, isAddingTodo, toggleTodo } = useTodos();
+  const { todos, isLoading, isError, addTodo, isAddingTodo, toggleTodo, deleteTodo } = useTodos();
 
   const activeTodos = todos.filter((t) => !t.completed);
   const completedTodos = todos.filter((t) => t.completed);
+
+  const pendingFocusRef = useRef<{ nextTaskId: string | null } | null>(null);
+
+  const handleDelete = (id: string, sectionTodos: Todo[]) => {
+    const idx = sectionTodos.findIndex((t) => t.id === id);
+    const nextInSection = idx >= 0 ? sectionTodos[idx + 1] : undefined;
+    pendingFocusRef.current = { nextTaskId: nextInSection?.id ?? null };
+    deleteTodo(id);
+  };
+
+  useEffect(() => {
+    const pending = pendingFocusRef.current;
+    if (!pending) return;
+    pendingFocusRef.current = null;
+
+    if (pending.nextTaskId) {
+      const nextDeleteButton = document.querySelector<HTMLButtonElement>(
+        `button[data-delete-id="${pending.nextTaskId}"]`,
+      );
+      if (nextDeleteButton) {
+        nextDeleteButton.focus();
+        return;
+      }
+    }
+    const input = document.querySelector<HTMLInputElement>(
+      'input[aria-label="New task description"]',
+    );
+    input?.focus();
+  });
 
   return (
     <main className="mx-auto w-full max-w-[640px] px-4 py-12 md:px-6">
@@ -36,6 +68,7 @@ function App() {
                   key={todo.id}
                   todo={todo}
                   onToggle={(id, nextCompleted) => toggleTodo({ id, completed: nextCompleted })}
+                  onDelete={(id) => handleDelete(id, activeTodos)}
                 />
               ))}
             </ul>
@@ -49,6 +82,7 @@ function App() {
                     key={todo.id}
                     todo={todo}
                     onToggle={(id, nextCompleted) => toggleTodo({ id, completed: nextCompleted })}
+                    onDelete={(id) => handleDelete(id, completedTodos)}
                   />
                 ))}
               </ul>

@@ -53,6 +53,21 @@ body {
     animation: task-row-enter 200ms ease-out;
   }
 
+  @keyframes task-row-exit {
+    from {
+      opacity: 1;
+      transform: translateX(0);
+    }
+    to {
+      opacity: 0;
+      transform: translateX(16px);
+    }
+  }
+
+  .task-row-exit {
+    animation: task-row-exit 200ms ease-out forwards;
+  }
+
   @keyframes toggle-check-pop {
     0% {
       transform: scale(1);

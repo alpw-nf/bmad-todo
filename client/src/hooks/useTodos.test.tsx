@@ -342,6 +342,117 @@ describe('useTodos', () => {
     });
   });
 
+  it('issues DELETE /api/todos/:id with no body when deleteTodo is called', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([seeded])) // initial GET
+      .mockResolvedValueOnce(new Response(null, { status: 204 })) // DELETE — no body
+      .mockResolvedValueOnce(jsonResponse([])); // re-fetch after invalidate
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.deleteTodo('a');
+    });
+
+    await waitFor(() => {
+      expect(fetchMock).toHaveBeenCalledWith('/api/todos/a', { method: 'DELETE' });
+    });
+  });
+
+  it('optimistically removes the row from the cache before the DELETE resolves', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockResolvedValueOnce(jsonResponse([seeded])); // initial GET
+
+    let resolveDelete: (value: Response) => void = () => {};
+    let deleteSettled = false;
+    const settleDelete = (value: Response) => {
+      if (deleteSettled) return;
+      deleteSettled = true;
+      resolveDelete(value);
+    };
+    fetchMock.mockImplementationOnce(
+      () =>
+        new Promise<Response>((resolve) => {
+          resolveDelete = resolve;
+        }),
+    );
+
+    const { wrapper, queryClient } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+
+    try {
+      await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+      act(() => {
+        result.current.deleteTodo('a');
+      });
+
+      await waitFor(() => {
+        const cache = queryClient.getQueryData<Todo[]>(['todos']);
+        expect(cache?.find((t) => t.id === 'a')).toBeUndefined();
+      });
+
+      fetchMock.mockResolvedValueOnce(jsonResponse([])); // invalidation re-fetch
+      settleDelete(new Response(null, { status: 204 }));
+
+      // Wait for the post-DELETE invalidation re-fetch to settle so React Query
+      // doesn't write to a torn-down QueryClient after the test returns.
+      await waitFor(() => {
+        const getCalls = fetchMock.mock.calls.filter((c) => {
+          const init = c[1] as RequestInit | undefined;
+          return c[0] === '/api/todos' && (init?.method ?? 'GET') === 'GET';
+        });
+        expect(getCalls.length).toBeGreaterThanOrEqual(2);
+      });
+    } finally {
+      settleDelete(new Response(null, { status: 204 }));
+    }
+  });
+
+  it('rolls back the cache when the DELETE returns 404', async () => {
+    const seeded: Todo = {
+      id: 'a',
+      description: 'seeded',
+      completed: false,
+      createdAt: '2026-04-22T09:00:00.000Z',
+    };
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(jsonResponse([seeded])) // initial GET
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: 'NOT_FOUND', message: 'Todo not found' } }, { status: 404 }),
+      ) // DELETE rejects
+      .mockResolvedValueOnce(jsonResponse([seeded])); // invalidation re-fetch
+
+    const { wrapper, queryClient } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isLoading).toBe(false));
+
+    act(() => {
+      result.current.deleteTodo('a');
+    });
+
+    await waitFor(() => {
+      const cache = queryClient.getQueryData<Todo[]>(['todos']);
+      expect(cache).toEqual([seeded]);
+    });
+  });
+
   it('invalidates the todos query on toggle settle (fires a re-fetch)', async () => {
     const seeded: Todo = {
       id: 'a',

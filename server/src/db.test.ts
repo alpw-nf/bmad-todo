@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
 
-import { initDb, getAllTodos, getTodoById, createTodo, getDb } from './db.ts';
+import { initDb, getAllTodos, getTodoById, createTodo, deleteTodo, getDb } from './db.ts';
 
 let tmpDir: string;
 let dbPath: string;
@@ -95,6 +95,21 @@ describe('db', () => {
       const todos = getAllTodos();
       expect(todos.map((t) => t.id)).toEqual(['id-newest', 'id-middle', 'id-oldest']);
       expect(todos.every((t) => t.completed === false)).toBe(true);
+    });
+  });
+
+  describe('deleteTodo', () => {
+    it('returns true and removes the row when the id exists', () => {
+      const id = 'delete-me';
+      const createdAt = new Date().toISOString();
+      createTodo(id, 'temp', createdAt);
+
+      expect(deleteTodo(id)).toBe(true);
+      expect(getTodoById(id)).toBeUndefined();
+    });
+
+    it('returns false when the id does not exist (no row to remove)', () => {
+      expect(deleteTodo('does-not-exist')).toBe(false);
     });
   });
 

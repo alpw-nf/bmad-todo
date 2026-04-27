@@ -2,7 +2,7 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 
 import { createTodoSchema, updateTodoSchema, ERROR_CODES } from './schema.ts';
-import { getAllTodos, getTodoById, createTodo, updateTodoCompleted, deleteTodo } from './db.ts';
+import { getAllTodos, createTodo, updateTodoCompleted, deleteTodo } from './db.ts';
 
 export const router = Router();
 
@@ -53,14 +53,12 @@ router.patch('/api/todos/:id', (req, res) => {
 });
 
 router.delete('/api/todos/:id', (req, res) => {
-  const found = getTodoById(req.params.id);
-  if (!found) {
+  const removed = deleteTodo(req.params.id);
+  if (!removed) {
     res.status(404).json({
       error: { code: ERROR_CODES.NOT_FOUND, message: 'Todo not found' },
     });
     return;
   }
-
-  deleteTodo(req.params.id);
   res.status(204).send();
 });

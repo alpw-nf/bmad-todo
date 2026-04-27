@@ -43,6 +43,9 @@ last_updated: 2026-04-27
 # story 2.2 moved backlog → ready-for-dev on 2026-04-24
 # story 2.2 moved ready-for-dev → in-progress → review on 2026-04-24
 # story 2.2 moved review → done on 2026-04-27 (code review: 0 decision-needed, 0 patches, 4 deferred)
+# story 3.1 moved backlog → ready-for-dev on 2026-04-27 (epic-3 moved backlog → in-progress)
+# story 3.1 moved ready-for-dev → in-progress → review on 2026-04-27
+# story 3.1 moved review → done on 2026-04-27 (code review: 0 decision-needed, 2 patches applied, 7 deferred)
 project: bmad-todo
 project_key: NOKEY
 tracking_system: file-system
@@ -63,8 +66,8 @@ development_status:
   epic-2-retrospective: optional
 
   # Epic 3: Task Deletion & Edge States
-  epic-3: backlog
-  3-1-delete-tasks: backlog
+  epic-3: in-progress
+  3-1-delete-tasks: done
   3-2-empty-states: backlog
   3-3-error-handling-and-recovery: backlog
   epic-3-retrospective: optional
