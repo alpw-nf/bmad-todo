@@ -1,5 +1,12 @@
 # Deferred Work
 
+## Deferred from: code review of 2-2-active-and-completed-sections (2026-04-27)
+
+- `aria-live="polite"` on the per-section `<ul>`s uses the default `aria-relevant="additions text"` — when a row toggles between sections, screen readers announce its arrival in the target `<ul>` but not its departure from the source `<ul>` (`client/src/App.tsx:33,46`) — future a11y refinement; revisit when 3.x revisits the broader screen-reader announcement strategy
+- Toggle button has no `disabled` guard while a PATCH mutation is in flight — rapid double-click fires duplicate PATCHes (`client/src/components/CompletionToggle.tsx:17-24`, `client/src/App.tsx:38,51`) — pre-existing from 2.1; combines with the already-deferred concurrent-mutation rollback race; address together when the rollback refactor lands
+- Focus is dropped on toggle — `<TaskRow>` unmounts from one `<ul>` and remounts under the other when the section flips, so keyboard users lose focus on the toggle button mid-interaction (`client/src/App.tsx:34-40,46-54`) — Story 3.1 owns broader focus-management work (post-deletion focus restoration); revisit alongside it
+- No test validates `<section>` exposes a region role with an accessible name — current tests use `[aria-labelledby="..."]` selectors but don't assert the labelledby reference resolves to a region accessible name (`client/src/App.test.tsx:101,138-143`) — spec explicitly acknowledged RTL implicit-region flakiness; revisit if `screen.getByRole('region', ...)` becomes reliable across RTL versions
+
 ## Deferred from: code review of 2-1-toggle-task-completion (2026-04-24)
 
 - Concurrent-mutation rollback race: if a second `toggleTodo` fires before the first settles and the earlier PATCH then fails, the snapshot restored by `onError` contains the intermediate optimistic state, not the true pre-mutation state (`client/src/hooks/useTodos.ts:82-101`) — extension of the snapshot-rollback limitation deferred in the 1.3 review; revisit alongside the `deleteMutation` in 3.1 when the targeted-rollback refactor makes sense
