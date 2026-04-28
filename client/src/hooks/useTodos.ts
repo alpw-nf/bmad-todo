@@ -1,3 +1,4 @@
+import { useEffect, useRef, useState } from 'react';
 import { useMutation, useQuery, useQueryClient } from '@tanstack/react-query';
 
 import type { ApiError, Todo } from '../types/todo';
@@ -55,6 +56,21 @@ async function deleteTodoRequest(id: string): Promise<void> {
   }
 }
 
+type ActionErrorKind = 'create' | 'toggle' | 'delete';
+
+interface ActionError {
+  kind: ActionErrorKind;
+  message: string;
+}
+
+const ACTION_ERROR_MESSAGES: Record<ActionErrorKind, string> = {
+  create: "Couldn't add your task — try again",
+  toggle: "Couldn't update your task — try again",
+  delete: "Couldn't delete your task — try again",
+};
+
+const ACTION_ERROR_DISMISS_MS = 5_000;
+
 export function useTodos() {
   const queryClient = useQueryClient();
 
@@ -63,15 +79,55 @@ export function useTodos() {
     isLoading,
     isError,
     error,
+    refetch,
+    isFetching,
   } = useQuery({
     queryKey: ['todos'],
     queryFn: fetchTodos,
+    retry: false,
   });
+
+  const [actionError, setActionError] = useState<ActionError | null>(null);
+  const actionErrorTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  const clearActionErrorTimer = () => {
+    if (actionErrorTimerRef.current !== null) {
+      clearTimeout(actionErrorTimerRef.current);
+      actionErrorTimerRef.current = null;
+    }
+  };
+
+  const setActionErrorWithTimer = (next: ActionError) => {
+    clearActionErrorTimer();
+    setActionError(next);
+    actionErrorTimerRef.current = setTimeout(() => {
+      setActionError(null);
+      actionErrorTimerRef.current = null;
+    }, ACTION_ERROR_DISMISS_MS);
+  };
+
+  useEffect(() => {
+    return () => {
+      clearActionErrorTimer();
+    };
+  }, []);
+
+  // AC #9: fetch-error wins. Clear any pending action-error (and its dismiss
+  // timer) the moment the fetch query enters error state, so the inline
+  // action-error doesn't pop back into view when a subsequent retry succeeds.
+  useEffect(() => {
+    if (isError) {
+      clearActionErrorTimer();
+      setActionError(null);
+    }
+  }, [isError]);
 
   const addMutation = useMutation({
     mutationFn: postTodo,
     onMutate: async (description: string) => {
       await queryClient.cancelQueries({ queryKey: ['todos'] });
+      clearActionErrorTimer();
+      setActionError(null);
       const previousTodos = queryClient.getQueryData<Todo[]>(['todos']) ?? [];
       const optimisticTodo: Todo = {
         id: `optimistic-${crypto.randomUUID()}`,
@@ -86,6 +142,7 @@ export function useTodos() {
       if (context?.previousTodos) {
         queryClient.setQueryData(['todos'], context.previousTodos);
       }
+      setActionErrorWithTimer({ kind: 'create', message: ACTION_ERROR_MESSAGES.create });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['todos'] });
@@ -96,6 +153,8 @@ export function useTodos() {
     mutationFn: ({ id, completed }: { id: string; completed: boolean }) => patchTodo(id, completed),
     onMutate: async ({ id, completed }) => {
       await queryClient.cancelQueries({ queryKey: ['todos'] });
+      clearActionErrorTimer();
+      setActionError(null);
       const previousTodos = queryClient.getQueryData<Todo[]>(['todos']) ?? [];
       queryClient.setQueryData<Todo[]>(
         ['todos'],
@@ -107,6 +166,7 @@ export function useTodos() {
       if (context?.previousTodos) {
         queryClient.setQueryData(['todos'], context.previousTodos);
       }
+      setActionErrorWithTimer({ kind: 'toggle', message: ACTION_ERROR_MESSAGES.toggle });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['todos'] });
@@ -117,6 +177,8 @@ export function useTodos() {
     mutationFn: (id: string) => deleteTodoRequest(id),
     onMutate: async (id: string) => {
       await queryClient.cancelQueries({ queryKey: ['todos'] });
+      clearActionErrorTimer();
+      setActionError(null);
       const previousTodos = queryClient.getQueryData<Todo[]>(['todos']) ?? [];
       queryClient.setQueryData<Todo[]>(
         ['todos'],
@@ -128,6 +190,7 @@ export function useTodos() {
       if (context?.previousTodos) {
         queryClient.setQueryData(['todos'], context.previousTodos);
       }
+      setActionErrorWithTimer({ kind: 'delete', message: ACTION_ERROR_MESSAGES.delete });
     },
     onSettled: () => {
       queryClient.invalidateQueries({ queryKey: ['todos'] });
@@ -138,7 +201,12 @@ export function useTodos() {
     todos,
     isLoading,
     isError,
+    isFetching,
     error,
+    refetch: () => {
+      void refetch();
+    },
+    actionError,
     addTodo: (description: string) => addMutation.mutate(description),
     isAddingTodo: addMutation.isPending,
     toggleTodo: (vars: { id: string; completed: boolean }) => toggleMutation.mutate(vars),

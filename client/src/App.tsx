@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 
 import { useTodos } from './hooks/useTodos';
 import { LoadingState } from './components/LoadingState';
@@ -6,13 +6,39 @@ import { TaskInput } from './components/TaskInput';
 import { TaskRow } from './components/TaskRow';
 import { SectionHeader } from './components/SectionHeader';
 import { EmptyState } from './components/EmptyState';
+import { ErrorState } from './components/ErrorState';
 import type { Todo } from './types/todo';
 
 function App() {
-  const { todos, isLoading, isError, addTodo, isAddingTodo, toggleTodo, deleteTodo } = useTodos();
+  const {
+    todos,
+    isLoading,
+    isError,
+    isFetching,
+    addTodo,
+    isAddingTodo,
+    toggleTodo,
+    deleteTodo,
+    refetch,
+    actionError,
+  } = useTodos();
 
   const activeTodos = todos.filter((t) => !t.completed);
   const completedTodos = todos.filter((t) => t.completed);
+
+  // Latch fetch-error visibility across in-flight refetch. TanStack Query 5
+  // resets `status` to 'pending' (so isError flips false) when refetch starts
+  // with no cached data; keeping a sticky flag preserves the ErrorState (with
+  // its disabled Retry button) until the refetch settles.
+  const [hadFetchError, setHadFetchError] = useState(false);
+  useEffect(() => {
+    if (isError) {
+      setHadFetchError(true);
+    } else if (!isFetching) {
+      setHadFetchError(false);
+    }
+  }, [isError, isFetching]);
+  const showFetchError = isError || hadFetchError;
 
   const pendingFocusRef = useRef<{ nextTaskId: string | null } | null>(null);
 
@@ -51,12 +77,14 @@ function App() {
 
       <TaskInput onSubmit={addTodo} isSubmitting={isAddingTodo} />
 
-      {isLoading ? (
+      {actionError && !showFetchError && (
+        <ErrorState variant="action" message={actionError.message} />
+      )}
+
+      {showFetchError ? (
+        <ErrorState variant="fetch" onRetry={refetch} disabled={isFetching} />
+      ) : isLoading ? (
         <LoadingState />
-      ) : isError ? (
-        <p role="alert" className="text-center text-sm text-(--color-error)">
-          Couldn't load your tasks — please try again.
-        </p>
       ) : todos.length === 0 ? (
         <EmptyState variant="full" />
       ) : (
