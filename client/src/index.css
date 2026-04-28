@@ -83,4 +83,17 @@ body {
   .toggle-check-pop {
     animation: toggle-check-pop 300ms ease-in-out;
   }
+
+  @keyframes empty-state-enter {
+    from {
+      opacity: 0;
+    }
+    to {
+      opacity: 1;
+    }
+  }
+
+  .empty-state {
+    animation: empty-state-enter 300ms ease-out;
+  }
 }

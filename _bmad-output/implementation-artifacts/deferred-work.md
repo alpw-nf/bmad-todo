@@ -1,5 +1,14 @@
 # Deferred Work
 
+## Deferred from: code review of 3-2-empty-states (2026-04-27)
+
+- AC #15 smoke-test playbook partial completion — checks (b) sequential `task-row-exit` → `empty-state-enter` on last delete, (c) toggle-driven swap in live browser, (d) `prefers-reduced-motion: reduce` Rendering-panel emulation, (e) double-announcement check on loading→empty transition were not verified this session (`_bmad-output/implementation-artifacts/3-2-empty-states.md` Dev Agent Record / Completion Notes) — Playwright suite + cold-load Chrome DevTools MCP a11y-tree snapshot covers most of the surface; reviewer should walk Task 8 smoke playbook in `npm run dev` before merge
+- EmptyState fade may re-fire on rapid mount/unmount thrash (rapid toggle-back-forth, optimistic-add-then-rollback) (`client/src/index.css:96-98`) — falls under AC #4's explicitly-deferred orchestrated-exit choreography; pair with Story 3.3 error-rollback work or a future animation-choreography polish pass
+- `task-row-exit` `animationend` never firing leaves EmptyState stranded after last-delete (`client/src/components/TaskRow.tsx:28-32`) — pre-existing 3.1 risk inherited by 3.2; fix is a `setTimeout(~250ms)` fallback paired with the existing `animationend` handler
+- No test for optimistic-toggle vs. PATCH network round-trip race in active-empty path (`client/src/App.test.tsx`) — Story 3.3 (reliability) territory; current toggle test only asserts the optimistic state, not rollback-on-failure
+- Test gap — full-empty → first-add transition (AC #4) not explicitly asserted (`client/src/App.test.tsx`) — not in AC #13's mandated four-test list; a regression where `<EmptyState variant="full">` lingered alongside the new optimistic `<TaskRow>` would only be caught indirectly via list-length assertions
+- Test gap — active-empty → active-populated reverse transition not asserted (`client/src/App.test.tsx`) — not in AC #13's mandated four-test list; toggling a completed row back or adding a task while in active-empty is not directly verified
+
 ## Deferred from: code review of 3-1-delete-tasks (2026-04-27)
 
 - Optimistic-row delete duplicates the list when DELETE on an `optimistic-…` id 404s, rollback restores the placeholder, and the original POST then settles with the real id — both rows coexist briefly until next invalidation (`client/src/hooks/useTodos.ts:116-135`) — sibling-mutation rollback race already tracked from 1.3; fold into the targeted-rollback refactor

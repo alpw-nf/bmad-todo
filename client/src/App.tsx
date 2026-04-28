@@ -5,6 +5,7 @@ import { LoadingState } from './components/LoadingState';
 import { TaskInput } from './components/TaskInput';
 import { TaskRow } from './components/TaskRow';
 import { SectionHeader } from './components/SectionHeader';
+import { EmptyState } from './components/EmptyState';
 import type { Todo } from './types/todo';
 
 function App() {
@@ -57,7 +58,7 @@ function App() {
           Couldn't load your tasks — please try again.
         </p>
       ) : todos.length === 0 ? (
-        <p className="py-8 text-center text-base text-(--color-text-secondary)">No tasks yet</p>
+        <EmptyState variant="full" />
       ) : (
         <div className="space-y-8">
           <section aria-labelledby="active-heading">
@@ -72,6 +73,7 @@ function App() {
                 />
               ))}
             </ul>
+            {activeTodos.length === 0 && <EmptyState variant="active-empty" />}
           </section>
           {completedTodos.length > 0 && (
             <section aria-labelledby="completed-heading">

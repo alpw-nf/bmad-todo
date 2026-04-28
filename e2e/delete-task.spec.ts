@@ -72,7 +72,7 @@ test.describe('Delete tasks', () => {
 
     await expect(page.getByRole('listitem').filter({ hasText: 'Buy groceries' })).toHaveCount(0);
     await expect(page.getByRole('heading', { name: /completed/i, level: 2 })).toHaveCount(0);
-    await expect(page.getByText('No tasks yet')).toBeVisible();
+    await expect(page.getByText('No tasks yet — type one above to get started')).toBeVisible();
   });
 
   test('delete is keyboard-activatable and focus moves to the next delete button', async ({

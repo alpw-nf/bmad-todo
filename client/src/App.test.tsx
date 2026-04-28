@@ -136,10 +136,10 @@ describe('App', () => {
     expect(activeList.children).toHaveLength(0);
   });
 
-  it('still renders the "No tasks yet" placeholder when there are zero todos', async () => {
+  it('renders the EmptyState full variant when there are zero todos', async () => {
     renderWithProviders();
     await waitForElementToBeRemoved(() => screen.queryByRole('status'));
-    expect(screen.getByText('No tasks yet')).toBeInTheDocument();
+    expect(screen.getByText('No tasks yet — type one above to get started')).toBeInTheDocument();
     expect(screen.queryAllByRole('heading', { level: 2 })).toHaveLength(0);
   });
 
@@ -231,7 +231,7 @@ describe('App', () => {
     fireEvent.animationEnd(li, { animationName: 'task-row-exit' });
 
     await waitFor(() => {
-      expect(screen.getByText('No tasks yet')).toBeInTheDocument();
+      expect(screen.getByText('No tasks yet — type one above to get started')).toBeInTheDocument();
     });
   });
 
@@ -282,10 +282,120 @@ describe('App', () => {
     fireEvent.animationEnd(li, { animationName: 'task-row-exit' });
 
     await waitFor(() => {
-      expect(screen.getByText('No tasks yet')).toBeInTheDocument();
+      expect(screen.getByText('No tasks yet — type one above to get started')).toBeInTheDocument();
     });
     await waitFor(() => {
       expect(document.activeElement?.getAttribute('aria-label')).toBe('New task description');
     });
+  });
+
+  it('renders the EmptyState full variant after deleting the last task', async () => {
+    withMutableSeed([
+      {
+        id: '1',
+        description: 'Buy groceries',
+        completed: false,
+        createdAt: '2026-04-27T10:00:00.000Z',
+      },
+    ]);
+    renderWithProviders();
+    await screen.findByRole('button', { name: 'Delete: Buy groceries' });
+
+    fireEvent.click(screen.getByRole('button', { name: 'Delete: Buy groceries' }));
+    const li = screen.getByText('Buy groceries').closest('li') as HTMLLIElement;
+    fireEvent.animationEnd(li, { animationName: 'task-row-exit' });
+
+    await waitFor(() => {
+      expect(screen.getByText('No tasks yet — type one above to get started')).toBeInTheDocument();
+    });
+    expect(screen.queryByText(/^No tasks yet$/)).toBeNull();
+  });
+
+  it('renders the EmptyState active-empty variant when only completed tasks exist', async () => {
+    withSeed([
+      {
+        id: '1',
+        description: 'Buy groceries',
+        completed: true,
+        createdAt: '2026-04-24T09:00:00.000Z',
+      },
+    ]);
+    renderWithProviders();
+    await screen.findByRole('heading', { level: 2, name: /active/i });
+
+    const activeSection = document.querySelector(
+      'section[aria-labelledby="active-heading"]',
+    ) as HTMLElement;
+    const activeList = within(activeSection).getByRole('list');
+    expect(activeList.children).toHaveLength(0);
+
+    expect(within(activeSection).getByText('All caught up!')).toBeInTheDocument();
+
+    expect(screen.getByRole('heading', { level: 2, name: /completed/i })).toBeInTheDocument();
+    expect(screen.getByText('Buy groceries')).toBeInTheDocument();
+  });
+
+  it('transitions Active to active-empty when the last active task is toggled completed', async () => {
+    let state: Todo[] = [
+      {
+        id: '1',
+        description: 'Buy groceries',
+        completed: false,
+        createdAt: '2026-04-24T10:00:00.000Z',
+      },
+      {
+        id: '2',
+        description: 'Read book',
+        completed: true,
+        createdAt: '2026-04-24T09:00:00.000Z',
+      },
+    ];
+    globalThis.fetch = async (input: RequestInfo | URL, init?: RequestInit) => {
+      const url = typeof input === 'string' ? input : input.toString();
+      const method = (init?.method ?? 'GET').toUpperCase();
+      if (method === 'PATCH') {
+        const id = url.split('/').pop() ?? '';
+        const body = JSON.parse((init?.body as string) ?? '{}') as { completed: boolean };
+        state = state.map((t) => (t.id === id ? { ...t, completed: body.completed } : t));
+        return new Response(JSON.stringify(state.find((t) => t.id === id) ?? {}), {
+          status: 200,
+          headers: { 'Content-Type': 'application/json' },
+        });
+      }
+      return new Response(JSON.stringify(state), {
+        status: 200,
+        headers: { 'Content-Type': 'application/json' },
+      });
+    };
+
+    renderWithProviders();
+    await screen.findByText('Buy groceries');
+
+    fireEvent.click(screen.getByRole('checkbox', { name: /Mark Buy groceries as complete/ }));
+
+    await waitFor(() => {
+      expect(screen.getByText('All caught up!')).toBeInTheDocument();
+    });
+  });
+
+  it('does not render any EmptyState when both sections have rows', async () => {
+    withSeed([
+      {
+        id: '1',
+        description: 'Buy groceries',
+        completed: false,
+        createdAt: '2026-04-24T10:00:00.000Z',
+      },
+      {
+        id: '2',
+        description: 'Read book',
+        completed: true,
+        createdAt: '2026-04-24T09:00:00.000Z',
+      },
+    ]);
+    renderWithProviders();
+    await screen.findByText('Buy groceries');
+    expect(screen.queryByText('No tasks yet — type one above to get started')).toBeNull();
+    expect(screen.queryByText('All caught up!')).toBeNull();
   });
 });
