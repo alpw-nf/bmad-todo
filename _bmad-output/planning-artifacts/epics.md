@@ -38,6 +38,7 @@ FR15: System displays a loading state while data is being fetched
 FR16: System displays an error state when an operation fails
 FR17: Backend exposes a REST API supporting create, read, update, and delete operations for todos
 FR18: API returns appropriate HTTP status codes and JSON responses for all operations
+FR19: Backend exposes a `GET /api/health` endpoint that returns application and database liveness status for orchestration health checks
 
 ### NonFunctional Requirements
 
@@ -122,6 +123,7 @@ FR9: Epic 2 — Visual distinction for completed todos
 FR5: Epic 3 — Delete a todo
 FR14: Epic 3 — Empty state inviting creation
 FR16: Epic 3 — Error state on operation failure
+FR19: Epic 4 — Health endpoint for orchestration
 
 ## Epic List
 
@@ -139,6 +141,11 @@ A user can mark tasks as complete or incomplete with a satisfying toggle interac
 
 A user can delete tasks they no longer need. The app gracefully handles empty states when all tasks are removed, and communicates errors clearly with recovery paths when operations fail.
 **FRs covered:** FR5, FR14, FR16
+
+### Epic 4: Containerization & Local Orchestration
+
+The application runs as a portable Docker Compose stack with a multi-stage build, non-root runtime, health-check-gated startup, persistent SQLite volume, and dev/test profiles. A backend health endpoint exposes application and database liveness for the orchestrator.
+**FRs covered:** FR19
 
 ## Epic 1: Capture and View Tasks
 
@@ -510,3 +517,89 @@ So that I understand what happened and know how to recover without feeling alarm
 **And** accessibility tests verify `role="alert"` and screen reader behavior
 
 **Implementation notes:** `ErrorState.tsx` with `variant` prop (`"fetch"` | `"action"`). Fetch error variant renders at the `App.tsx` level replacing the list. Action error variant renders inline — could be state in `useTodos` or a small error context. Auto-dismiss via `setTimeout`. TanStack Query's `isError` and `error` states drive the fetch error display.
+
+## Epic 4: Containerization & Local Orchestration
+
+The application runs as a portable Docker Compose stack with a multi-stage build, non-root runtime, health-check-gated startup, persistent SQLite volume, and dev/test profiles. A backend health endpoint exposes application and database liveness for the orchestrator.
+
+_Added 2026-04-27 via correct-course (sprint-change-proposal-2026-04-27.md). MVP shipped 2026-04-27 with Epics 1–3. This epic is post-MVP operational scope: no user-facing changes, no regression to existing stories._
+
+### Story 4.1: Backend Health Endpoint
+
+As a Docker container orchestrator,
+I want a lightweight HTTP endpoint that reports application and database liveness,
+So that Compose can gate readiness, restart unhealthy containers, and surface failures via `docker compose ps`.
+
+**Acceptance Criteria:**
+
+**Given** the server is running with a healthy database connection
+**When** any client issues `GET /api/health`
+**Then** the server returns `200` with JSON `{ "status": "ok", "db": "ok", "timestamp": "<ISO 8601>" }`
+**And** the response is produced without touching the `todos` table contents (e.g., via `SELECT 1`)
+
+**Given** the database is unreachable or the liveness probe fails
+**When** `GET /api/health` is processed
+**Then** the server returns `503` with JSON `{ "status": "degraded", "db": "fail", "timestamp": "<ISO 8601>" }`
+**And** the failure does not crash the server process
+
+**Given** the `/api/health` endpoint exists
+**When** the test suite runs
+**Then** `routes.test.ts` covers the healthy-path (`200`), the DB-failure path (`503`), and that the response shape matches the Zod schema
+**And** an integration test (supertest) verifies end-to-end behavior
+
+**Given** the architecture and PRD are updated
+**When** a developer reads either document
+**Then** the new endpoint appears in the architecture's API endpoint table and is mentioned as FR19 in the PRD
+
+**Implementation notes:** Add Zod schema `healthResponseSchema` to `schema.ts`. Add `getHealth()` query function to `db.ts` performing `SELECT 1`. Add `GET /api/health` to `routes.ts`. No request body, no path params. Response time target: < 50ms.
+
+### Story 4.2: Containerization & Local Compose Orchestration
+
+As a developer,
+I want to run the full bmad-todo stack with `docker compose up`,
+So that I can launch a portable, reproducible local environment with health-gated startup and dev/test profiles.
+
+**Acceptance Criteria:**
+
+**Given** the repository is freshly cloned
+**When** a developer runs `docker compose up`
+**Then** a single `app` container builds from a multi-stage `Dockerfile`, starts as a non-root user, and exposes the application on port 3001
+**And** `docker compose ps` shows the container as `healthy` once `/api/health` returns `200`
+**And** `docker compose logs app` streams structured log output to the developer's terminal
+
+**Given** the multi-stage `Dockerfile` is used
+**When** the image is built
+**Then** stage 1 builds the client (`npm ci` + `vite build` → `client/dist`)
+**And** stage 2 builds the server (`npm ci` + `tsc` → `server/dist`)
+**And** stage 3 is a slim Node runtime that copies only production artifacts (server compiled output, client static build, production `node_modules`)
+**And** the runtime stage runs as a non-root user (e.g., UID 1001)
+**And** the runtime stage declares a `HEALTHCHECK` directive invoking `/api/health`
+
+**Given** the `docker-compose.yml` defines services
+**When** the stack runs
+**Then** SQLite data persists in a named volume (`todo-data:/app/data`) so todos survive `docker compose down` (without `-v`)
+**And** the `app` service has a `healthcheck:` block matching the Dockerfile's directive
+**And** the `app` service uses a defined network for future multi-container expansion
+
+**Given** Compose profiles are configured
+**When** a developer runs `docker compose --profile dev up`
+**Then** the stack starts with development environment values (e.g., `NODE_ENV=development`, dev `DATABASE_PATH`)
+**And** when run as `docker compose --profile test up`
+**Then** the stack starts with test values (`NODE_ENV=test`, isolated `DATABASE_PATH`, ephemeral or distinct volume)
+**And** the default invocation (`docker compose up`) uses the `dev` profile
+
+**Given** `.dockerignore` is present
+**When** the image is built
+**Then** `node_modules`, `client/dist`, `server/dist`, `data/`, `.env`, `.git`, test artifacts, and editor files are excluded from build context
+**And** the build context size is under 5 MB
+
+**Given** the E2E suite is extended
+**When** `e2e/docker-stack.spec.ts` runs against a running compose stack
+**Then** it asserts `/api/health` returns `200` with the expected JSON shape
+**And** it performs a single CRUD round-trip (create → list → delete) to validate the running stack end-to-end
+
+**Given** documentation is updated
+**When** a developer reads the README or relevant docs
+**Then** the Docker workflow is documented (`docker compose up`, profiles, volume management, log access)
+
+**Implementation notes:** Single root-level `Dockerfile`. Single `docker-compose.yml` using profiles for dev/test (no separate `docker-compose.test.yml`). Use `node:20-alpine` as base — confirm `better-sqlite3` prebuilt binary availability; if not, add a build stage with `python3` + `make` + `g++`. Healthcheck via `wget -qO- http://localhost:3001/api/health || exit 1`. The smoke E2E should be runnable independently of the local-dev Playwright suite (suggest a separate `docker:test` script).

@@ -119,6 +119,7 @@ Single-page application (SPA) with a backend REST API. Standard request/response
 - **Responsive Design:** Desktop and mobile layouts required
 - **Performance Targets:** Optimistic UI updates (< 16ms); server operations within 500ms; initial page load within 1 second
 - **Accessibility:** Sensible defaults — keyboard navigation, sufficient color contrast, semantic HTML, appropriate ARIA labels where needed
+- **Containerized Deployment:** Portable single-image runtime via Docker Compose for local dev/test environments
 
 ### Implementation Considerations
 
@@ -212,6 +213,7 @@ Single-page application (SPA) with a backend REST API. Standard request/response
 
 - FR17: Backend exposes a REST API supporting create, read, update, and delete operations for todos
 - FR18: API returns appropriate HTTP status codes and JSON responses for all operations
+- FR19: Backend exposes a `GET /api/health` endpoint that returns application and database liveness status for orchestration health checks
 
 ## Non-Functional Requirements
 
@@ -234,3 +236,10 @@ Single-page application (SPA) with a backend REST API. Standard request/response
 - All interactive elements reachable and operable via keyboard
 - Sufficient color contrast between text and background (WCAG AA minimum for contrast)
 - Appropriate ARIA labels where semantic HTML alone is insufficient
+
+### Operational
+
+- Application is runnable as a Docker Compose stack with `docker compose up`
+- Container reports liveness via a health endpoint; orchestrator can gate readiness on health status
+- Logs are accessible via `docker compose logs`
+- Dev and test environments are differentiated via Compose profiles and environment variables

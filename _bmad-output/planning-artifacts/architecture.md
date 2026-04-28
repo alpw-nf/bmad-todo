@@ -108,11 +108,13 @@ Two separate scaffolds in a single repository: `npm create vite@latest` for the 
 
 ```
 bmad-todo/
-├── client/          # Vite + React + TypeScript frontend
-├── server/          # Express + TypeScript backend
-├── package.json     # Root workspace config
+├── client/             # Vite + React + TypeScript frontend
+├── server/             # Express + TypeScript backend
+├── package.json        # Root workspace config
 ├── tsconfig.base.json  # Shared TypeScript config
-└── docker/          # Docker configuration (future)
+├── Dockerfile          # Multi-stage build (client → server → runtime)
+├── docker-compose.yml  # Services, network, volumes, profiles (dev/test)
+└── .dockerignore       # Build-context exclusions
 ```
 
 **Frontend Initialization Command:**
@@ -183,9 +185,10 @@ npm create vite@latest client -- --template react-ts
 **Deferred Decisions (Post-MVP):**
 
 - CI/CD pipeline
-- Docker configuration
 - Monitoring and logging
 - Hosting strategy
+
+_(Docker configuration was promoted to active scope on 2026-04-27 — see Infrastructure & Deployment → Containerization. Originally deferred at MVP planning.)_
 
 **Code Quality Tooling:**
 
@@ -230,12 +233,15 @@ CREATE TABLE todos (
 
 **Endpoint Design:**
 
-| Operation | Method | Endpoint         | Request Body      | Response          |
-| --------- | ------ | ---------------- | ----------------- | ----------------- |
-| List all  | GET    | `/api/todos`     | —                 | `200: Todo[]`     |
-| Create    | POST   | `/api/todos`     | `{ description }` | `201: Todo`       |
-| Toggle    | PATCH  | `/api/todos/:id` | `{ completed }`   | `200: Todo`       |
-| Delete    | DELETE | `/api/todos/:id` | —                 | `204: No Content` |
+| Operation | Method | Endpoint         | Request Body      | Response                                  |
+| --------- | ------ | ---------------- | ----------------- | ----------------------------------------- |
+| List all  | GET    | `/api/todos`     | —                 | `200: Todo[]`                             |
+| Create    | POST   | `/api/todos`     | `{ description }` | `201: Todo`                               |
+| Toggle    | PATCH  | `/api/todos/:id` | `{ completed }`   | `200: Todo`                               |
+| Delete    | DELETE | `/api/todos/:id` | —                 | `204: No Content`                         |
+| Health    | GET    | `/api/health`    | —                 | `200: HealthStatus` / `503: HealthStatus` |
+
+`HealthStatus` shape: `{ status: "ok" \| "degraded", db: "ok" \| "fail", timestamp: ISO8601 string }`. Used by Docker `HEALTHCHECK` and Compose `healthcheck` to gate container readiness.
 
 - `/api` prefix separates API routes from static file serving
 - PATCH for toggle (single field update, not full resource replacement)
@@ -268,9 +274,11 @@ Error codes: `VALIDATION_ERROR`, `NOT_FOUND`, `INTERNAL_ERROR`.
 
 **Development Scripts:** `concurrently` runs Vite dev server and Express (tsx watch) in parallel from a single root `npm run dev` command.
 
-**Environment Configuration:** dotenv from day one. `.env` file with `PORT`, `DATABASE_PATH`, and any other environment-specific values. `.env.example` committed to the repo as documentation.
+**Environment Configuration:** dotenv from day one. `.env` file with `PORT`, `DATABASE_PATH`, `NODE_ENV`, and any other environment-specific values. `.env.example` committed to the repo as documentation. Docker Compose profiles (`dev`, `test`) layer environment overrides on top of `.env` for containerized runs.
 
-**Deferred:** CI/CD pipeline, Docker configuration, monitoring/logging, and hosting strategy are all deferred to post-MVP. These decisions will be made when the application is ready for deployment beyond local development.
+**Containerization (Epic 4):** Single root-level multi-stage `Dockerfile` builds the client (Vite), builds the server (TypeScript), then assembles a slim Node runtime image running as a non-root user with a `HEALTHCHECK` directive against `/api/health`. `docker-compose.yml` orchestrates the `app` service with a named volume (`todo-data`) for SQLite persistence, a defined network for future multi-container expansion, and Compose profiles (`dev`, `test`) selecting environment-specific values. Express continues to serve the static client build alongside the API on a single port — no nginx introduced.
+
+**Deferred:** CI/CD pipeline, monitoring/logging, and hosting strategy remain deferred to post-MVP.
 
 ### Decision Impact Analysis
 
@@ -501,8 +509,11 @@ bmad-todo/
 │   ├── todo-crud.spec.ts           # Full CRUD journey tests
 │   ├── validation.spec.ts          # Input validation journey
 │   └── empty-state.spec.ts         # Empty state transitions
-└── data/                           # SQLite database file location (gitignored)
-    └── .gitkeep
+├── data/                           # SQLite database file location (gitignored; Docker named volume in containerized runs)
+│   └── .gitkeep
+├── Dockerfile                      # Multi-stage build (client → server → runtime); non-root user; HEALTHCHECK
+├── docker-compose.yml              # `app` service with healthcheck, named volume, dev/test profiles
+└── .dockerignore                   # Excludes node_modules, dist, data/, .env, .git, tests, editor files
 ```
 
 ### Architectural Boundaries
@@ -528,6 +539,7 @@ bmad-todo/
 - `schema.ts` defines the data shape — `db.ts` returns validated, camelCase objects
 - `routes.ts` orchestrates: validate input (Zod) → call db function → return response
 - DB column names (`snake_case`) never leak past `db.ts` — transformation happens there
+- The SQLite file path resolves from `DATABASE_PATH`; in containerized runs it points to the in-container mount of the `todo-data` named Docker volume so data persists across `docker compose down`/`up` cycles
 
 ### Data Flow
 
@@ -627,7 +639,6 @@ The `Todo` type exists in two places: `server/src/schema.ts` (Zod schema, source
 **Deferred (Post-MVP):**
 
 - CI/CD pipeline
-- Docker configuration
 - Monitoring and logging
 - Git hooks (husky/lint-staged)
 
@@ -685,7 +696,6 @@ The `Todo` type exists in two places: `server/src/schema.ts` (Zod schema, source
 
 - Shared types workspace package if more entities are added
 - CI/CD pipeline when ready to deploy
-- Docker setup for portable development environments
 - Git hooks (husky/lint-staged) for pre-commit enforcement
 
 **Implementation Handoff — First Priority:**

@@ -35,3 +35,22 @@ export const ERROR_CODES = {
   NOT_FOUND: 'NOT_FOUND',
   INTERNAL_ERROR: 'INTERNAL_ERROR',
 } as const;
+
+export const healthResponseSchema = z.discriminatedUnion('status', [
+  z
+    .object({
+      status: z.literal('ok'),
+      db: z.literal('ok'),
+      timestamp: z.string().datetime(),
+    })
+    .strict(),
+  z
+    .object({
+      status: z.literal('degraded'),
+      db: z.literal('fail'),
+      timestamp: z.string().datetime(),
+    })
+    .strict(),
+]);
+
+export type HealthResponse = z.infer<typeof healthResponseSchema>;

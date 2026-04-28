@@ -78,6 +78,14 @@ export function deleteTodo(id: string): boolean {
   return result.changes > 0;
 }
 
+export function getHealth(): true {
+  const result = getDbOrThrow().prepare('SELECT 1').get();
+  if (result === undefined) {
+    throw new Error('Database liveness probe returned no row');
+  }
+  return true;
+}
+
 export function getDb(): Database.Database {
   return getDbOrThrow();
 }

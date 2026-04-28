@@ -1,4 +1,4 @@
-import { describe, it, expect, beforeAll, beforeEach, afterAll } from 'vitest';
+import { describe, it, expect, beforeAll, beforeEach, afterAll, afterEach } from 'vitest';
 import request from 'supertest';
 import path from 'node:path';
 import os from 'node:os';
@@ -6,6 +6,7 @@ import fs from 'node:fs';
 
 import app from './app.ts';
 import { initDb, getDb, createTodo } from './db.ts';
+import { healthResponseSchema } from './schema.ts';
 
 const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/;
 
@@ -25,6 +26,23 @@ beforeEach(() => {
 afterAll(() => {
   getDb().close();
   fs.rmSync(tmpDir, { recursive: true, force: true });
+});
+
+describe('GET /api/health', () => {
+  it('returns 200 with status ok, db ok, and an ISO 8601 timestamp when the DB is healthy', async () => {
+    const response = await request(app).get('/api/health');
+    expect(response.status).toBe(200);
+    expect(response.body).toMatchObject({ status: 'ok', db: 'ok' });
+    expect(typeof response.body.timestamp).toBe('string');
+    expect(new Date(response.body.timestamp).toISOString()).toBe(response.body.timestamp);
+  });
+
+  it('response body conforms to healthResponseSchema with no extra keys', async () => {
+    const response = await request(app).get('/api/health');
+    expect(Object.keys(response.body).sort()).toEqual(['db', 'status', 'timestamp']);
+    const parsed = healthResponseSchema.safeParse(response.body);
+    expect(parsed.success).toBe(true);
+  });
 });
 
 describe('GET /api/todos', () => {
@@ -289,5 +307,51 @@ describe('DELETE /api/todos/:id', () => {
     expect(response.status).toBe(204);
     expect(response.body).not.toHaveProperty('error');
     expect(response.text).toBe('');
+  });
+});
+
+describe('GET /api/health (DB failure mode)', () => {
+  let failTmpDir: string;
+  let failDbPath: string;
+
+  beforeAll(() => {
+    failTmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'todos-health-fail-'));
+    failDbPath = path.join(failTmpDir, 'fail.db');
+  });
+
+  afterAll(() => {
+    fs.rmSync(failTmpDir, { recursive: true, force: true });
+  });
+
+  beforeEach(() => {
+    getDb().close();
+    initDb(failDbPath);
+    getDb().close();
+  });
+
+  afterEach(() => {
+    initDb(dbPath);
+  });
+
+  it('returns 503 with status degraded, db fail when the DB connection is closed', async () => {
+    const response = await request(app).get('/api/health');
+    expect(response.status).toBe(503);
+    expect(response.body).toMatchObject({ status: 'degraded', db: 'fail' });
+    expect(typeof response.body.timestamp).toBe('string');
+    expect(new Date(response.body.timestamp).toISOString()).toBe(response.body.timestamp);
+  });
+
+  it('does not crash the process — a second request after the failure also returns 503', async () => {
+    const first = await request(app).get('/api/health');
+    const second = await request(app).get('/api/health');
+    expect(first.status).toBe(503);
+    expect(second.status).toBe(503);
+    expect(second.body.status).toBe('degraded');
+  });
+
+  it('degraded response body conforms to healthResponseSchema', async () => {
+    const response = await request(app).get('/api/health');
+    const parsed = healthResponseSchema.safeParse(response.body);
+    expect(parsed.success).toBe(true);
   });
 });

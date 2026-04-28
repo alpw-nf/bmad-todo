@@ -2,9 +2,20 @@ import { Router } from 'express';
 import crypto from 'node:crypto';
 
 import { createTodoSchema, updateTodoSchema, ERROR_CODES } from './schema.ts';
-import { getAllTodos, createTodo, updateTodoCompleted, deleteTodo } from './db.ts';
+import { getAllTodos, getHealth, createTodo, updateTodoCompleted, deleteTodo } from './db.ts';
 
 export const router = Router();
+
+router.get('/api/health', (_req, res) => {
+  const timestamp = new Date().toISOString();
+  try {
+    getHealth();
+    res.status(200).json({ status: 'ok', db: 'ok', timestamp });
+  } catch (err) {
+    console.error('Health check failed:', err);
+    res.status(503).json({ status: 'degraded', db: 'fail', timestamp });
+  }
+});
 
 router.get('/api/todos', (_req, res) => {
   const todos = getAllTodos();

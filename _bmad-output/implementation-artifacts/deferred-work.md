@@ -1,5 +1,10 @@
 # Deferred Work
 
+## Deferred from: code review of 4-1-health-endpoint (2026-04-28)
+
+- Module-level singleton `db` in `server/src/db.ts` is mutated across `describe` blocks via repeated `initDb(...)` calls (`server/src/db.ts:18-45`) — pre-existing design from Story 1.1 (test infrastructure inherits the same shape across all server test files); not introduced by 4.1. Revisit when a broader test-isolation refactor is in scope (e.g., dependency-injecting the DB handle, or per-test `vi.resetModules()` boundaries).
+- Synchronous `SELECT 1` probe in `getHealth()` has no timeout (`server/src/db.ts:81-87`) — a hung SQLite connection (WAL-lock contention, fsync stall on a slow disk, file-system layer pause) will block the Node event loop and the health endpoint will never respond. Compose's HEALTHCHECK will see no response rather than 503. Out of MVP scope (better-sqlite3 is synchronous by design; would require async-sqlite migration or wrapping the probe in a worker-thread). Revisit if production deploys land or if Compose flakes on the 4.2 smoke E2E.
+
 ## Deferred from: code review of 3-3-error-handling-and-recovery (2026-04-27)
 
 - `refetch` wrapper discards the returned Promise — consumers can't observe retry settle / rejection (`client/src/hooks/useTodos.ts:196-198`) — low-value observability gap; revisit if a future story needs to chain on retry.

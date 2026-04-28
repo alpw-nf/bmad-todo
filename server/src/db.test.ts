@@ -3,7 +3,7 @@ import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
 
-import { initDb, getAllTodos, getTodoById, createTodo, deleteTodo, getDb } from './db.ts';
+import { initDb, getAllTodos, getTodoById, createTodo, deleteTodo, getHealth, getDb } from './db.ts';
 
 let tmpDir: string;
 let dbPath: string;
@@ -125,6 +125,17 @@ describe('db', () => {
 
       const afterToggle = getTodoById('toggle-id');
       expect(afterToggle?.completed).toBe(true);
+    });
+  });
+
+  describe('getHealth', () => {
+    it('returns true when the database is initialized and reachable', () => {
+      expect(getHealth()).toBe(true);
+    });
+
+    it('throws when the connection has been closed', () => {
+      getDb().close();
+      expect(() => getHealth()).toThrow();
     });
   });
 });
