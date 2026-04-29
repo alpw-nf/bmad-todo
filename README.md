@@ -101,3 +101,44 @@ SQLite, single file. Path resolves from `DATABASE_PATH`:
 ## License
 
 Private — internal tooling project.
+
+## AI Integration Log
+
+Used Claude Code v2.1.123, BMAD version 6.2.2
+
+I followed BMAD process for the entire thing - I did not modify any code directly. I used the UX designer flow near the start, and QA review at the end, otherwise it was all the "mandatory" flows.
+
+There was not a lot of specific prompting necessary, outside of inputting the project requirements/steps. I fed it the PRD at the start and most of the interactions were answering questions / responding to its suggestions. I then gave it the docker containerization requirement as a separate step (after the app implementation was done) to see what it's like add new requirements later in the process. Then walked it through QA review at the end.
+
+MCP usage:
+
+- Postman MCP - API smoke testing
+- Chrome Devtools MCP - UI smoke testing, performance testing
+- Playwright MCP - e2e tests
+
+Testing:
+
+- AI was directed to create tests throughout the whole process (unit tests and e2e). I did not notice any problems with tests generation. - At the end we did a coverage review (following guidance in the project instructions) and it made a few additions to tests
+
+Debugging:
+
+- There was nothing to debug, I never ran into any problems with how the app functioned
+
+Limitations / areas where it struggled:
+
+- Generally extremely time consuming and slow, particularly in proportion to the simplicity of the project. Required frequent input but with lots of waiting between each step, so it worked best if I was multitasking and doing something else at the same time. Which did not feel ideal for me
+- It occassionally got stuck on tasks but eventually figured them out. For example when setting up docker it took an extremely long time to validate that docker was running correctly.
+- All the initial design prototypes it generated had areas of very low contrast text, which I had to prompt it to fix, which was surprising since that seems like a basic accessibility requirement
+
+General thoughts on the process:
+
+- Lots of repetition in the PRD / planning stages
+- I wonder how much of the output would ever be read/used by a human.
+  - The way stories are written is so different from how we would write them for a human / in a traditional process. The stories are extremely detailed and verbose and contain implementation (code snippets). They seem only useful as a temporary artifact for the coder agent to process. It does make the separation of stages feel a bit more artificial - why have a separate step for story writing that overlaps so heavily with the implementation step? Particularly when the stories themselves don't seem like useful artifacts to have after implementation is done
+- Wondering if / how anyone would use this in a team setting. And at what level of complexity this would start to feel worthwhile.
+- At first I was fully reviewing everything it gave me to review, it quickly became clear that would not be possible to do. So part of learning to use BMAD seems to be learning which parts to more closely review and how to skim / prioritize the vast amount of output it produces
+
+Things I would do differently next time:
+
+- Would set some rules early on to reduce the amount of confirmations/inputs I had to give. Since it recommends starting a new session for each step, there ended up being a lot of repetetive questions/permission prompting
+- Reduce granularity of stories since there's so much overhead per story. I did that on the last step (docker containerization) and was glad that I did.
