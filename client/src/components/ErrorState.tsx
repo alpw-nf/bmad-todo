@@ -30,7 +30,7 @@ export function ErrorState(props: ErrorStateProps) {
     );
   }
   return (
-    <p role="alert" className="error-state py-2 text-center text-sm text-(--color-error)">
+    <p role="alert" className="error-state py-2 text-center text-sm text-(--color-error-text)">
       {props.message}
     </p>
   );

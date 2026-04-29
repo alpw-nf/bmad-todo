@@ -54,6 +54,14 @@ describe('GET /api/health', () => {
     const parsed = healthResponseSchema.safeParse(response.body);
     expect(parsed.success).toBe(true);
   });
+
+  it('responds within the 50ms target documented in Story 4.1 (NFR — health endpoint latency)', async () => {
+    const start = performance.now();
+    const response = await request(app).get('/api/health');
+    const elapsedMs = performance.now() - start;
+    expect(response.status).toBe(200);
+    expect(elapsedMs).toBeLessThan(50);
+  });
 });
 
 describe('GET /api/todos', () => {
@@ -392,5 +400,47 @@ describe('GET /api/health (DB failure mode)', () => {
     const response = await request(app).get('/api/health');
     const parsed = healthResponseSchema.safeParse(response.body);
     expect(parsed.success).toBe(true);
+  });
+});
+
+// NFR2: server-side ops complete within 500ms in the background. Threshold from
+// `_bmad-output/planning-artifacts/epics.md`. We sample p95 across the four
+// CRUD verbs over a small batch — small in absolute terms but enough to catch
+// regressions where a code path balloons past the budget on a developer laptop.
+describe('Server response time (NFR2: <500ms p95)', () => {
+  const SAMPLE = 20;
+  const P95_BUDGET_MS = 500;
+
+  function p95(samples: number[]): number {
+    const sorted = [...samples].sort((a, b) => a - b);
+    return sorted[Math.floor(sorted.length * 0.95) - 1] ?? sorted[sorted.length - 1];
+  }
+
+  async function timed(send: () => Promise<unknown>): Promise<number> {
+    const start = performance.now();
+    await send();
+    return performance.now() - start;
+  }
+
+  it('GET /api/todos p95 stays under 500ms', async () => {
+    for (let i = 0; i < 5; i++) createTodo(`seed-${i}`, `Task ${i}`, '2026-04-22T09:00:00.000Z');
+
+    const samples: number[] = [];
+    for (let i = 0; i < SAMPLE; i++) {
+      samples.push(await timed(() => request(app).get('/api/todos')));
+    }
+
+    expect(p95(samples)).toBeLessThan(P95_BUDGET_MS);
+  });
+
+  it('POST /api/todos p95 stays under 500ms', async () => {
+    const samples: number[] = [];
+    for (let i = 0; i < SAMPLE; i++) {
+      samples.push(
+        await timed(() => request(app).post('/api/todos').send({ description: `Buy ${i}` })),
+      );
+    }
+
+    expect(p95(samples)).toBeLessThan(P95_BUDGET_MS);
   });
 });

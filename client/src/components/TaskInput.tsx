@@ -57,7 +57,7 @@ export function TaskInput({ onSubmit, isSubmitting = false }: TaskInputProps) {
         </button>
       </div>
       {error && (
-        <p id={ERROR_ELEMENT_ID} role="alert" className="mt-2 text-sm text-(--color-error)">
+        <p id={ERROR_ELEMENT_ID} role="alert" className="mt-2 text-sm text-(--color-error-text)">
           {error}
         </p>
       )}

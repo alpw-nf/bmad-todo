@@ -8,11 +8,18 @@
   --color-text-primary: #1e293b;
   --color-text-secondary: #64748b;
   --color-border: #e2e8f0;
-  --color-primary: #0ea5e9;
-  --color-primary-hover: #0284c7;
+  /* Primary darkened from sky-500 (#0ea5e9, 2.77:1 with white text) to sky-700
+     so the Add/Retry buttons clear WCAG AA (4.5:1) for normal-weight text. */
+  --color-primary: #0369a1;
+  --color-primary-hover: #075985;
   --color-success: #10b981;
+  /* --color-error stays at rose-500 for borders / icons / large-text use.
+     --color-error-text (rose-700) is the AA-compliant variant for body
+     copy ("Please enter a task description", inline action errors). */
   --color-error: #f43f5e;
-  --color-completed-text: #94a3b8;
+  --color-error-text: #be123c;
+  /* Completed text bumped from slate-400 (2.56:1) to slate-500 to clear AA. */
+  --color-completed-text: #64748b;
   --color-delete-icon: #cbd5e1;
   --color-delete-hover-bg: #fee2e2;
   --color-toggle-border: #cbd5e1;
