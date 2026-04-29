@@ -2,8 +2,8 @@ import 'dotenv/config';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 
-import app from './app.ts';
-import { initDb } from './db.ts';
+import app from './app.js';
+import { initDb } from './db.js';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.env['PORT']) || 3001;

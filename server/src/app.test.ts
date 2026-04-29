@@ -3,6 +3,7 @@ import request from 'supertest';
 import path from 'node:path';
 import os from 'node:os';
 import fs from 'node:fs';
+import { fileURLToPath } from 'node:url';
 
 import app from './app.ts';
 import { initDb, getDb, createTodo } from './db.ts';
@@ -307,6 +308,34 @@ describe('DELETE /api/todos/:id', () => {
     expect(response.status).toBe(204);
     expect(response.body).not.toHaveProperty('error');
     expect(response.text).toBe('');
+  });
+});
+
+describe('Static client serving (fs.existsSync guard)', () => {
+  // The static + SPA fallback block in app.ts is gated on
+  // `fs.existsSync(<repo>/client/dist)`. The test asserts behavior consistent
+  // with whichever state the workspace is in at test time:
+  //   - no client/dist (typical vitest run): GET / → 404 (block skipped)
+  //   - client/dist present (after `npm run build`): GET / → 200 text/html
+  const __filename = fileURLToPath(import.meta.url);
+  const clientDistPath = path.resolve(path.dirname(__filename), '..', '..', 'client', 'dist');
+  const clientDistExists = fs.existsSync(clientDistPath);
+
+  it(`GET / matches static-serving guard (clientDistExists=${String(clientDistExists)})`, async () => {
+    const response = await request(app).get('/');
+    if (clientDistExists) {
+      expect(response.status).toBe(200);
+      expect(response.headers['content-type']).toMatch(/text\/html/);
+    } else {
+      expect(response.status).toBe(404);
+    }
+  });
+
+  it('does not let SPA fallback shadow unknown /api/* routes', async () => {
+    const response = await request(app).get('/api/this-route-does-not-exist');
+    expect(response.status).toBe(404);
+    // Whether client/dist exists or not, the SPA fallback short-circuits on
+    // /api/* and lets Express's default 404 handle it.
   });
 });
 

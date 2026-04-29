@@ -1,0 +1,44 @@
+# Build outputs (rebuilt inside container)
+**/node_modules
+**/dist
+*.tsbuildinfo
+
+# Local data (container uses named volume)
+data/
+server/data/
+
+# Local env (Compose injects via env_file at runtime)
+.env
+
+# VCS
+.git
+.gitignore
+.gitkeep
+
+# Test artifacts
+test-results/
+playwright-report/
+playwright/.cache/
+e2e/.tmp/
+server/e2e/.tmp/
+
+# Editor / OS
+.vscode/
+.idea/
+*.swp
+*.swo
+.DS_Store
+Thumbs.db
+
+# Tooling that ships with the repo but isn't part of the app
+.claude/
+_bmad/
+_bmad-output/
+.mcp.json
+
+# Logs
+*.log
+npm-debug.log*
+
+# Markdown trees outside source
+docs/

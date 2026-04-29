@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import crypto from 'node:crypto';
 
-import { createTodoSchema, updateTodoSchema, ERROR_CODES } from './schema.ts';
-import { getAllTodos, getHealth, createTodo, updateTodoCompleted, deleteTodo } from './db.ts';
+import { createTodoSchema, updateTodoSchema, ERROR_CODES } from './schema.js';
+import { getAllTodos, getHealth, createTodo, updateTodoCompleted, deleteTodo } from './db.js';
 
 export const router = Router();
 

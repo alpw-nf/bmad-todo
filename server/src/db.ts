@@ -2,7 +2,7 @@ import Database from 'better-sqlite3';
 import fs from 'node:fs';
 import path from 'node:path';
 
-import type { Todo } from './schema.ts';
+import type { Todo } from './schema.js';
 
 let db: Database.Database | undefined;
 
