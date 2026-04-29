@@ -772,6 +772,56 @@ describe('useTodos', () => {
     }
   });
 
+  it('keeps the fetch ErrorState mounted when a Retry GET also fails (deferred from 3.3)', async () => {
+    // Story 3.3 deferred-work: AC #2 implicitly relies on the fetch error
+    // staying visible after a failing Retry, but the previous suite did
+    // not cover the "second GET also returns 500" path. This is the
+    // regression guard.
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: 'INTERNAL_ERROR', message: 'boom' } }, { status: 500 }),
+      ) // initial GET fails
+      .mockResolvedValueOnce(
+        jsonResponse({ error: { code: 'INTERNAL_ERROR', message: 'boom' } }, { status: 500 }),
+      ); // retry GET also fails
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+
+    act(() => {
+      result.current.refetch();
+    });
+
+    // After the second failure, isError must still be true and todos empty
+    // (no stale list flash). The hook keeps the user on the retry surface.
+    await waitFor(() => {
+      const getCalls = fetchMock.mock.calls.filter((c) => {
+        const init = c[1] as RequestInit | undefined;
+        return c[0] === '/api/todos' && (init?.method ?? 'GET') === 'GET';
+      });
+      expect(getCalls.length).toBeGreaterThanOrEqual(2);
+    });
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.todos).toEqual([]);
+  });
+
+  it('surfaces the fetch error when the network rejects the request (offline / abort)', async () => {
+    // Reliability gap noted in the NFR assessment: TanStack Query default
+    // behaviour when fetch itself rejects (network down, AbortController
+    // fired) was previously implicit. This pins the contract.
+    const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
+    fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
+
+    const { wrapper } = createWrapper();
+    const { result } = renderHook(() => useTodos(), { wrapper });
+
+    await waitFor(() => expect(result.current.isError).toBe(true));
+    expect(result.current.todos).toEqual([]);
+    expect(result.current.error).toBeInstanceOf(Error);
+  });
+
   it('clears actionError when the fetch query enters error state', async () => {
     const fetchMock = globalThis.fetch as ReturnType<typeof vi.fn>;
     fetchMock
