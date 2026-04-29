@@ -1,4 +1,5 @@
 import express, { type Request, type Response, type NextFunction } from 'express';
+import helmet from 'helmet';
 import path from 'node:path';
 import fs from 'node:fs';
 import { fileURLToPath } from 'node:url';
@@ -7,6 +8,7 @@ import { router } from './routes.js';
 
 const app = express();
 
+app.use(helmet());
 app.use(express.json());
 app.use(router);
 

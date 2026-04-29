@@ -29,6 +29,16 @@ afterAll(() => {
   fs.rmSync(tmpDir, { recursive: true, force: true });
 });
 
+describe('Security headers (helmet)', () => {
+  it('sets common helmet hardening headers on a typical response', async () => {
+    const response = await request(app).get('/api/health');
+    expect(response.headers['x-content-type-options']).toBe('nosniff');
+    expect(response.headers['x-frame-options']).toBe('SAMEORIGIN');
+    expect(response.headers['x-dns-prefetch-control']).toBe('off');
+    expect(response.headers['content-security-policy']).toBeDefined();
+  });
+});
+
 describe('GET /api/health', () => {
   it('returns 200 with status ok, db ok, and an ISO 8601 timestamp when the DB is healthy', async () => {
     const response = await request(app).get('/api/health');

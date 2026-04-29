@@ -11,6 +11,7 @@
     "dev": "concurrently \"npm run dev -w client\" \"npm run dev -w server\"",
     "build": "npm run build -w client && npm run build -w server",
     "test": "npm run test -w client && npm run test -w server",
+    "test:coverage": "npm run test:coverage -w client && npm run test:coverage -w server",
     "lint": "eslint .",
     "format": "prettier --write \"**/*.{ts,tsx,js,json,css,md}\"",
     "test:e2e": "playwright test",
